@@ -1,0 +1,28 @@
+{
+  "manifestVersion": "1.0",
+  "generatedAt": "2026-10-21T08:18:00Z",
+  "coreVersion": "18.43.6",
+  "modules": [
+    {
+      "id": "allinone",
+      "executable": "AhBiYout_AllInOne.exe",
+      "bundlePath": "/modules/AhBiYout_AllInOne.js",
+      "version": "18.43.6",
+      "name": {
+        "KO": "올인원 통합 마스터 스위트",
+        "EN": "All-in-One Master Suite"
+      },
+      "description": {
+        "KO": "대시보드, 성능 튜닝, 디스크 파지, OS 무결성 복구, 네트워크 공유, 테마 등 6대 모듈의 모든 기능을 총망라한 통합 스탠드얼론 앱",
+        "EN": "All-in-one comprehensive standalone application covering Dashboard, Performance, Cleaner, Repair, Sharing, and Themes"
+      },
+      "icon": "Layers",
+      "tabId": "all",
+      "enabled": true,
+      "standalone": true,
+      "requireAdmin": true,
+      "category": "SUITE",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

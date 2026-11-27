@@ -1,0 +1,9 @@
+{
+  "name": "AhBi_OS_Install_Date",
+  "description": "A high-performance Windows utility dedicated to changing OS installation date & time with real-time registry verification.",
+  "developer": "AhBiYout",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,11 +1,12 @@
-<div align="center">
+# 📅 OS Install Date & Time Change & Immediate Verification Utility
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A high-performance Windows utility dedicated to modifying OS installation date and time in the HKLM Registry with real-time verification.
 
-  <h1>Built with AI Studio</h2>
+## 🚀 Key Features
+- **Registry Modification**: Updates both `InstallDate` (DWORD) and `InstallTime` (QWORD) in `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion`.
+- **Immediate Verification**: Instantly re-queries the registry post-write to verify 100% integrity and display verified status.
+- **Precision Date & Time Picker**: Supports second-level precision, quick time presets, and date offset presets (1 month, 3 months, 6 months, 1 year ago).
+- **Multi-Theme & Bilingual Support**: Midnight Obsidian, Cyber Emerald, Neon Cyberpunk, Frost Ice themes with Korean and English language toggle.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+---
+© 1998-2026 CISNET & AhBiYout. All Rights Reserved.

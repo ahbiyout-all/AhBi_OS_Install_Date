@@ -1,0 +1,25 @@
+{
+  "productName": "AhBiYout-Helper",
+  "version": "18.43.6",
+  "identifier": "com.ahbiyout.helper",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "../icon.ico"
+    ],
+    "publisher": "CISNET / AhBiYout",
+    "copyright": "Copyright © 1998-2026 AhBiYout. All rights reserved.",
+    "shortDescription": "AhBiYout Sharing Helper for Windows",
+    "longDescription": "AhBiYout Helper Windows Network Sharing, System Repair & Precision Diagnostics Suite - CISNET (http://www.cisnet.co.kr/)"
+  }
+}

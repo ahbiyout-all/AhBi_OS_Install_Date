@@ -1,0 +1,39 @@
+{
+  "appName": "AhBi_OS_Install_Date",
+  "version": "1.0.1",
+  "architecture": "all_in_one_standalone",
+  "defaultApp": "allinone",
+  "modules": [
+    {
+      "id": "allinone",
+      "executable": "AhBi_OS_Install_Date.exe",
+      "bundlePath": "/modules/AhBi_OS_Install_Date.js",
+      "name": {
+        "KO": "AhBi_OS_Install_Date",
+        "EN": "AhBi_OS_Install_Date"
+      },
+      "description": {
+        "KO": "Windows 레지스트리 설치 일시 정밀 변경 및 실시간 즉시 검증 유틸리티",
+        "EN": "Precision Windows Registry OS Install Date & Time Changer with Real-time Verification"
+      },
+      "icon": "Clock",
+      "tabId": "all",
+      "enabled": true,
+      "standalone": true,
+      "category": "utility",
+      "requireAdmin": true,
+      "window": {
+        "title": "AhBi_OS_Install_Date",
+        "width": 1024,
+        "height": 768
+      }
+    }
+  ],
+  "loaderSettings": {
+    "allowModuleSwitching": false,
+    "showExeBadge": true,
+    "standaloneQueryParam": "app",
+    "enableFaultIsolation": true,
+    "sharedVendorScope": true
+  }
+}
