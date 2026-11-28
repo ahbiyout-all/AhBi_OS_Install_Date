@@ -1,19 +1,19 @@
 @echo off
 chcp 65001 >nul
 rem =======================================================================
-rem AHBIYOUT HELPER - DEPENDENCY ^& PACKAGE-LOCK REPAIR SCRIPT
+rem AHBI_OS_INSTALL_DATE - DEPENDENCY ^& PACKAGE-LOCK REPAIR SCRIPT
 rem Re-synchronizes package-lock.json with package.json and validates via npm ci.
-rem Target Repo: https://github.com/ahbiyout-all/AhBiYout-Helper
+rem Target Repo: https://github.com/ahbiyout-all/AhBi_OS_Install_Date
 rem =======================================================================
 
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-title AhBiYout Helper - Dependency ^& Lockfile Repair Tool
+title AhBi_OS_Install_Date - Dependency ^& Lockfile Repair Tool
 color 0A
 
 echo =======================================================================
-echo     AHBIYOUT HELPER - DEPENDENCY ^& LOCKFILE REPAIR AUTOMATOR
+echo     AHBI_OS_INSTALL_DATE - DEPENDENCY ^& LOCKFILE REPAIR AUTOMATOR
 echo =======================================================================
 echo [*] Working Directory: %CD%
 echo [*] Objective: Resolve EUSAGE / lockfile mismatch errors by force-syncing
@@ -42,7 +42,7 @@ rem 2. Verify package.json Presence
 if not exist "package.json" (
     color 0C
     echo [ERROR] package.json not found in %CD%.
-    echo Please run this script from the root of AhBiYout-Helper project.
+    echo Please run this script from the root of AhBi_OS_Install_Date project.
     pause
     exit /b 1
 )

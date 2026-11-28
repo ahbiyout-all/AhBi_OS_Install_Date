@@ -1,17 +1,17 @@
 @echo off
 chcp 65001 >nul
-:: AHBIYOUT HELPER - MODULAR WEB FRONTEND BUNDLE PIPELINE
+:: AHBI_OS_INSTALL_DATE - MODULAR WEB FRONTEND BUNDLE PIPELINE
 :: Language: English / Korean
 :: Module: Part 2 - React / Vite Production Assets
 
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-title AhBiYout Helper - Frontend Web Bundler
+title AhBi_OS_Install_Date - Frontend Web Bundler
 color 0B
 
 echo =======================================================================
-echo          [PART 2] REACT / VITE PRODUCTION ASSET BUILD PIPELINE
+echo      AHBI_OS_INSTALL_DATE - REACT / VITE PRODUCTION BUILD PIPELINE
 echo =======================================================================
 echo [*] Initializing frontend bundle...
 echo [*] Working Directory: %CD%
@@ -40,7 +40,7 @@ if %ERRORLEVEL% NEQ 0 echo [WARNING] npm install reported non-zero return code. 
 
 :RUN_VITE_BUILD
 echo.
-if not defined VITE_PORT set "VITE_PORT=28080"
+if not defined VITE_PORT set "VITE_PORT=3000"
 echo [*] Bundling React frontend assets via Vite (npm run build) on Port: !VITE_PORT!...
 call npm run build
 if %ERRORLEVEL% NEQ 0 goto VITE_FAILED

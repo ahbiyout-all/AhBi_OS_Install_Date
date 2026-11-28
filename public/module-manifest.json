@@ -1,27 +1,27 @@
 {
   "manifestVersion": "1.0",
-  "generatedAt": "2026-10-21T08:18:00Z",
-  "coreVersion": "18.43.6",
+  "generatedAt": "2026-11-28T00:02:00Z",
+  "coreVersion": "1.0.5",
   "modules": [
     {
       "id": "allinone",
-      "executable": "AhBiYout_AllInOne.exe",
-      "bundlePath": "/modules/AhBiYout_AllInOne.js",
-      "version": "18.43.6",
+      "executable": "AhBi_OS_Install_Date.exe",
+      "bundlePath": "/modules/AhBi_OS_Install_Date.js",
+      "version": "1.0.5",
       "name": {
-        "KO": "올인원 통합 마스터 스위트",
-        "EN": "All-in-One Master Suite"
+        "KO": "AhBi_OS_Install_Date",
+        "EN": "AhBi_OS_Install_Date"
       },
       "description": {
-        "KO": "대시보드, 성능 튜닝, 디스크 파지, OS 무결성 복구, 네트워크 공유, 테마 등 6대 모듈의 모든 기능을 총망라한 통합 스탠드얼론 앱",
-        "EN": "All-in-one comprehensive standalone application covering Dashboard, Performance, Cleaner, Repair, Sharing, and Themes"
+        "KO": "Windows 레지스트리 설치 일시 정밀 변경 및 실시간 즉시 검증 유틸리티",
+        "EN": "Precision Windows Registry OS Install Date & Time Changer with Real-time Verification"
       },
-      "icon": "Layers",
+      "icon": "Clock",
       "tabId": "all",
       "enabled": true,
       "standalone": true,
       "requireAdmin": true,
-      "category": "SUITE",
+      "category": "UTILITY",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ]

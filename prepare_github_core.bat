@@ -1,9 +1,9 @@
 @echo off
 setlocal enabledelayedexpansion
-title AhBiYout Helper - GitHub Clean Core Exporter ^& Staging Pipeline
+title AhBi_OS_Install_Date - GitHub Clean Core Exporter ^& Staging Pipeline
 
 echo =======================================================
-echo [*] AhBiYout Helper - GitHub Clean Core Staging Pipeline
+echo [*] AhBi_OS_Install_Date - GitHub Clean Core Staging Pipeline
 echo =======================================================
 
 :: 1. Sync SSoT Version

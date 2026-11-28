@@ -1,9 +1,9 @@
 @echo off
 setlocal enabledelayedexpansion
-title AhBiYout Helper - GitHub One-Click Auto Commit ^& Sync Engine (v18.43.6)
+title AhBi_OS_Install_Date - GitHub One-Click Auto Commit ^& Sync Engine (v1.0.5)
 
 echo =======================================================================
-echo     AhBiYout Helper - GitHub One-Click Auto Commit ^& Push Engine
+echo     AhBi_OS_Install_Date - GitHub One-Click Auto Commit ^& Push Engine
 echo =======================================================================
 echo.
 
@@ -17,8 +17,8 @@ if %ERRORLEVEL% EQU 0 (
 )
 
 :: Extract current version tag
-for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('package.json','utf8'); const p=JSON.parse(txt); console.log('v' + p.version); } catch(e) { console.log('v18.43.6'); }"') do set "VER_TAG=%%V"
-if not defined VER_TAG set "VER_TAG=v18.43.6"
+for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('package.json','utf8'); const p=JSON.parse(txt); console.log('v' + p.version); } catch(e) { console.log('v1.0.5'); }"') do set "VER_TAG=%%V"
+if not defined VER_TAG set "VER_TAG=v1.0.5"
 
 echo.
 echo [*] Target Version Tag Detected: !VER_TAG!
@@ -30,13 +30,15 @@ call prepare_github_core.bat
 
 :: Step 3: Git Staging & Forced Inclusion
 echo.
-echo [*] Step 3/4: Staging Git Files and Forcing Modules Staging...
+echo [*] Step 3/4: Staging Git Files and Verifying Remote Origin...
 git status >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
-  echo [!] Warning: Not a Git repository or Git is not installed in current directory.
+  echo [!] Warning: Not a Git repository in current directory.
   echo [!] Initializing Git repository...
   git init
-  git remote add origin https://github.com/AhBiYout-all/AhBiYout-Helper.git >nul 2>&1
+  git remote add origin https://github.com/ahbiyout-all/AhBi_OS_Install_Date.git >nul 2>&1
+) else (
+  git remote set-url origin https://github.com/ahbiyout-all/AhBi_OS_Install_Date.git >nul 2>&1
 )
 
 git add .
@@ -46,8 +48,8 @@ git add -f public/module-manifest.json >nul 2>&1
 :: Step 4: Commit & Push to Remote Origin & Release Tag
 echo.
 echo [*] Step 4/4: Committing Changes and Pushing to GitHub...
-set /p COMMIT_MSG="[?] Enter commit message (Default: AhBiYout Helper !VER_TAG! Update): "
-if "!COMMIT_MSG!"=="" set "COMMIT_MSG=AhBiYout Helper !VER_TAG! Update"
+set /p COMMIT_MSG="[?] Enter commit message (Default: AhBi_OS_Install_Date !VER_TAG! Update): "
+if "!COMMIT_MSG!"=="" set "COMMIT_MSG=AhBi_OS_Install_Date !VER_TAG! Update"
 
 git commit -m "!COMMIT_MSG!"
 git branch -M main >nul 2>&1
@@ -55,11 +57,12 @@ git push -u origin main
 
 echo.
 echo [*] Creating and Pushing Git Release Tag (!VER_TAG!)...
-git tag -a "!VER_TAG!" -m "AhBiYout Helper Release !VER_TAG!" >nul 2>&1
+git tag -a "!VER_TAG!" -m "AhBi_OS_Install_Date Release !VER_TAG!" >nul 2>&1
 git push origin "!VER_TAG!" >nul 2>&1
 
 echo.
 echo =======================================================================
 echo  [SUCCESS] GitHub Sync & Release Tag (!VER_TAG!) Push Completed!
+echo  Repo: https://github.com/ahbiyout-all/AhBi_OS_Install_Date
 echo =======================================================================
 pause

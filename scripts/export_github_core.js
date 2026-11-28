@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - GitHub Clean Core Exporter & Staging Engine
+ * AhBi_OS_Install_Date - GitHub Clean Core Exporter & Staging Engine
  * Extracts pure, buildable source files into `github_core/` excluding build outputs & caches.
  */
 
@@ -10,11 +10,11 @@ const rootDir = path.resolve(__dirname, '..');
 const targetDir = path.join(rootDir, 'github_core');
 
 console.log('=======================================================');
-console.log('[*] AhBiYout Clean Core Exporter & Staging Engine');
+console.log('[*] AhBi_OS_Install_Date Clean Core Exporter & Staging Engine');
 console.log('=======================================================');
 
 // Read version from package.json
-let version = '18.43.3';
+let version = '1.0.2';
 try {
   const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
   version = pkg.version;
@@ -121,7 +121,7 @@ for (const item of copyList) {
 // Generate BUILD_MANIFEST.json
 const totalSizeMB = (totalSizeBytes / (1024 * 1024)).toFixed(2);
 const manifest = {
-  appName: 'AhBiYout Helper',
+  appName: 'AhBi_OS_Install_Date',
   version: version,
   stageTarget: 'github_core',
   status: 'VERIFIED_BUILD_READY',

@@ -54,29 +54,23 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const runSystemAction = async (action: string, payload?: any, description?: string, silence?: boolean, isHighRisk?: boolean) => {
-    if (action === 'get-os-install-date') {
-      const stored = safeStorage.getItem('ahbiyout_custom_install_date') || safeStorage.getItem('mock_os_install_date');
-      if (stored) return { success: true, output: stored };
-      return { success: true, output: '2024-01-15 10:30:00' };
-    }
-    if (action === 'update-os-install-date') {
-      const formatted = payload?.date ? payload.date.replace('T', ' ') : '2024-01-15 10:30:00';
-      safeStorage.setItem('ahbiyout_custom_install_date', formatted);
-      safeStorage.setItem('mock_os_install_date', formatted);
-      return { success: true, output: `SUCCESS: OS Install Date updated and verified: ${formatted}` };
-    }
-    return await systemApi.runPowerShell(payload?.script || '', description);
+  const normalizeTargetDateTime = (raw: string): string => {
+    const clean = formatForDateTimeInput(raw);
+    return clean.replace('T', ' ');
+  };
+
+  const runSystemAction = async (action: string, payload?: any, description?: string) => {
+    return await systemApi.executeSystemAction(action, payload);
   };
 
   const fetchCurrentDate = async (showToast = false) => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const res = await runSystemAction('get-os-install-date', {}, 'Fetch Install Date', true);
+      const res = await runSystemAction('get-os-install-date', {}, 'Fetch Install Date');
       if (res.success && res.output) {
         const dateStr = res.output.trim();
-        if (dateStr && dateStr !== 'N/A' && !dateStr.includes('Error')) {
+        if (dateStr && dateStr !== 'N/A' && !dateStr.includes('Error') && !dateStr.includes('::ERROR::')) {
           setCurrentDisplayDate(dateStr);
           setNewDate(formatForDateTimeInput(dateStr));
           setVerifiedInfo({ dateStr });
@@ -84,6 +78,8 @@ export default function App() {
             setSuccessMessage(lang === 'KO' ? `✅ 현재 레지스트리 검증 확인 완료: ${dateStr}` : `✅ Registry date verified: ${dateStr}`);
           }
         }
+      } else if (res.error) {
+        setErrorMessage(res.error);
       }
     } catch (err: any) {
       setErrorMessage(err?.message || (lang === 'KO' ? '설치 날짜 조회 실패' : 'Failed to query install date'));
@@ -96,21 +92,24 @@ export default function App() {
     setIsVerifying(true);
     setErrorMessage(null);
     try {
-      const res = await runSystemAction('get-os-install-date', {}, 'Verify OS Install Date', true);
+      const res = await runSystemAction('get-os-install-date', {}, 'Verify OS Install Date');
       if (res.success && res.output) {
         const dateStr = res.output.trim();
-        if (dateStr && dateStr !== 'N/A' && !dateStr.includes('Error')) {
+        if (dateStr && dateStr !== 'N/A' && !dateStr.includes('Error') && !dateStr.includes('::ERROR::')) {
           setCurrentDisplayDate(dateStr);
           setVerifiedInfo({ dateStr, timestamp: new Date().toLocaleTimeString() });
           setVerificationStatus('verified');
           setSuccessMessage(lang === 'KO' ? `✅ 레지스트리 즉시 검증 완료: ${dateStr}` : `✅ Registry verified: ${dateStr}`);
         } else {
+          setVerificationStatus('failed');
           setErrorMessage(lang === 'KO' ? '레지스트리에서 설치 날짜를 읽어오지 못했습니다.' : 'Failed to read install date from registry.');
         }
       } else {
+        setVerificationStatus('failed');
         setErrorMessage(res.error || (lang === 'KO' ? '검증 쿼리 실패' : 'Verification query failed'));
       }
     } catch (err: any) {
+      setVerificationStatus('failed');
       setErrorMessage(err?.message || (lang === 'KO' ? '검증 중 오류 발생' : 'Error during verification'));
     } finally {
       setIsVerifying(false);
@@ -123,13 +122,14 @@ export default function App() {
 
   const handleResetToSystemDefault = async () => {
     setIsProcessing(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
     try {
       safeStorage.removeItem('ahbiyout_custom_install_date');
       safeStorage.removeItem('mock_os_install_date');
-      const defDate = '2024-01-15 10:30:00';
-      setCurrentDisplayDate(defDate);
-      setNewDate(formatForDateTimeInput(defDate));
-      setSuccessMessage(lang === 'KO' ? '시스템 기본 설정으로 초기화되었습니다.' : 'Reset to system default.');
+      await fetchCurrentDate(false);
+      setVerificationStatus('idle');
+      setSuccessMessage(lang === 'KO' ? '현재 시스템 레지스트리 상태를 다시 불러왔습니다.' : 'Reloaded current system registry state.');
     } catch (err: any) {
       console.error('Reset error:', err);
     } finally {
@@ -168,7 +168,8 @@ export default function App() {
     setSuccessMessage(null);
 
     try {
-      const dateObj = new Date(newDate);
+      const normalizedTarget = normalizeTargetDateTime(newDate);
+      const dateObj = new Date(formatForDateTimeInput(newDate));
       if (isNaN(dateObj.getTime())) {
         setErrorMessage(lang === 'KO' ? '유효하지 않은 날짜 형식입니다.' : 'Invalid date format.');
         setVerificationStatus('failed');
@@ -179,29 +180,40 @@ export default function App() {
 
       const res = await runSystemAction(
         'update-os-install-date',
-        { isoDate, date: newDate },
-        lang === 'KO' ? 'OS 설치 날짜 및 시간 변경' : 'Update OS Install Date & Time',
-        false,
-        true
+        { isoDate, date: formatForDateTimeInput(newDate) },
+        lang === 'KO' ? 'OS 설치 날짜 및 시간 변경' : 'Update OS Install Date & Time'
       );
 
-      if (res.success && (!res.error || res.error.length === 0)) {
+      if (res.success && !res.error && !(res.output || '').includes('::ERROR::')) {
         setVerificationStatus('verifying');
-        let verifiedDateStr = newDate.replace('T', ' ');
-        try {
-          const verifyRes = await runSystemAction('get-os-install-date', {}, 'Immediate Post-Write Verification', true);
-          if (verifyRes.success && verifyRes.output) {
-            const outStr = verifyRes.output.trim();
-            if (outStr && outStr !== 'N/A' && !outStr.includes('Error')) {
-              verifiedDateStr = outStr;
-            }
-          }
-        } catch (verifyErr) {
-          console.warn('Verification warning:', verifyErr);
+        const verifyRes = await runSystemAction('get-os-install-date', {}, 'Immediate Post-Write Verification');
+        const verifiedDateStr = verifyRes.success && verifyRes.output ? verifyRes.output.trim() : '';
+
+        if (!verifiedDateStr || verifiedDateStr === 'N/A' || verifiedDateStr.includes('Error') || verifiedDateStr.includes('::ERROR::')) {
+          setVerificationStatus('failed');
+          setErrorMessage(
+            lang === 'KO'
+              ? '레지스트리 쓰기 후 즉시 검증에서 값을 읽어오지 못했습니다.'
+              : 'Failed to read back install date during immediate verification.'
+          );
+          return;
         }
 
-        safeStorage.setItem('ahbiyout_custom_install_date', verifiedDateStr);
-        safeStorage.setItem('mock_os_install_date', verifiedDateStr);
+        const expectedMs = new Date(normalizedTarget.replace(' ', 'T')).getTime();
+        const actualMs = new Date(verifiedDateStr.replace(' ', 'T')).getTime();
+        const isTimestampMatched = !isNaN(expectedMs) && !isNaN(actualMs) && Math.abs(actualMs - expectedMs) <= 2000;
+
+        if (!isTimestampMatched) {
+          setVerificationStatus('failed');
+          setCurrentDisplayDate(verifiedDateStr);
+          setErrorMessage(
+            lang === 'KO'
+              ? `레지스트리 반영 불일치: 요청(${normalizedTarget}) vs 실제 확인(${verifiedDateStr}). 관리자 권한으로 실행했는지 확인하세요.`
+              : `Registry mismatch: expected ${normalizedTarget}, read back ${verifiedDateStr}. Ensure elevated Administrator privileges.`
+          );
+          return;
+        }
+
         setVerificationStatus('verified');
         setCurrentDisplayDate(verifiedDateStr);
         setVerifiedInfo({ dateStr: verifiedDateStr, timestamp: new Date().toLocaleTimeString() });

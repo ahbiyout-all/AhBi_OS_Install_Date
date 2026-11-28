@@ -1,6 +1,6 @@
 {
-  "appId": "com.ahbiyout.allinone",
-  "productName": "AhBiYout_AllInOne",
+  "appId": "com.ahbiyout.osinstalldate.standalone",
+  "productName": "AhBi_OS_Install_Date",
   "copyright": "Copyright © 1998-2026 AhBiYout. All rights reserved.",
   "compression": "maximum",
   "asar": true,
@@ -31,13 +31,13 @@
       "dir"
     ],
     "requestedExecutionLevel": "requireAdministrator",
-    "artifactName": "AhBiYout_AllInOne.${ext}",
+    "artifactName": "AhBi_OS_Install_Date.${ext}",
     "icon": "icon.ico",
-    "legalTrademarks": "AhBiYout Helper™ . AhBiYout All rights reserved."
+    "legalTrademarks": "AhBi_OS_Install_Date™ CISNET. All rights reserved."
   },
   "portable": {
-    "artifactName": "AhBiYout_AllInOne.${ext}",
-    "unpackDirName": "AhBiYout_AllInOne_RAM",
+    "artifactName": "AhBi_OS_Install_Date.${ext}",
+    "unpackDirName": "AhBi_OS_Install_Date_RAM",
     "requestExecutionLevel": "admin"
   }
 }

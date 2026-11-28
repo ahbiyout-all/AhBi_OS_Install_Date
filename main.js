@@ -1434,8 +1434,9 @@ ipcMain.handle('execute-system-action', async (event, { action, payload }) => {
           $subKey = $regKey.OpenSubKey("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion")
           if ($subKey) {
             $val = $subKey.GetValue("InstallDate")
-            if ($val) {
-              $date = [DateTimeOffset]::FromUnixTimeSeconds([long]$val).ToLocalTime().DateTime
+            if ($null -ne $val) {
+              $unixSec = [uint32]([BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$val), 0))
+              $date = [DateTimeOffset]::FromUnixTimeSeconds([long]$unixSec).ToLocalTime().DateTime
               $dateStr = $date.ToString("yyyy-MM-dd HH:mm:ss")
             }
             $subKey.Close()
@@ -1444,8 +1445,9 @@ ipcMain.handle('execute-system-action', async (event, { action, payload }) => {
         if ($dateStr -eq "N/A") {
           try {
             $val = (Get-ItemProperty "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion" -Name InstallDate -ErrorAction SilentlyContinue).InstallDate
-            if ($val) {
-              $date = [DateTimeOffset]::FromUnixTimeSeconds([long]$val).ToLocalTime().DateTime
+            if ($null -ne $val) {
+              $unixSec = [uint32]([BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$val), 0))
+              $date = [DateTimeOffset]::FromUnixTimeSeconds([long]$unixSec).ToLocalTime().DateTime
               $dateStr = $date.ToString("yyyy-MM-dd HH:mm:ss")
             }
           } catch {}
@@ -1467,7 +1469,8 @@ ipcMain.handle('execute-system-action', async (event, { action, payload }) => {
       command = `
         $isoDate = "${targetIso}"
         $dt = try { [DateTimeOffset]::Parse($isoDate).ToLocalTime() } catch { [DateTimeOffset]::new([DateTime]::Parse($isoDate).ToLocalTime()) }
-        $unix = [long]$dt.ToUnixTimeSeconds()
+        $unix = [uint32]$dt.ToUnixTimeSeconds()
+        $dwordInt32 = [BitConverter]::ToInt32([BitConverter]::GetBytes($unix), 0)
         $fileTime = [long]$dt.ToFileTime()
         $formatted = $dt.ToString("yyyy-MM-dd HH:mm:ss")
 
@@ -1495,7 +1498,7 @@ ipcMain.handle('execute-system-action', async (event, { action, payload }) => {
           $regKey64 = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
           $subKey64 = $regKey64.OpenSubKey("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree)
           if ($subKey64) {
-            $subKey64.SetValue("InstallDate", [int]$unix, [Microsoft.Win32.RegistryValueKind]::DWord)
+            $subKey64.SetValue("InstallDate", $dwordInt32, [Microsoft.Win32.RegistryValueKind]::DWord)
             $subKey64.SetValue("InstallTime", $fileTime, [Microsoft.Win32.RegistryValueKind]::QWord)
             $subKey64.Close()
           }
@@ -1506,7 +1509,7 @@ ipcMain.handle('execute-system-action', async (event, { action, payload }) => {
           $regKey32 = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry32)
           $subKey32 = $regKey32.OpenSubKey("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree)
           if ($subKey32) {
-            $subKey32.SetValue("InstallDate", [int]$unix, [Microsoft.Win32.RegistryValueKind]::DWord)
+            $subKey32.SetValue("InstallDate", $dwordInt32, [Microsoft.Win32.RegistryValueKind]::DWord)
             $subKey32.SetValue("InstallTime", $fileTime, [Microsoft.Win32.RegistryValueKind]::QWord)
             $subKey32.Close()
           }
@@ -1514,7 +1517,7 @@ ipcMain.handle('execute-system-action', async (event, { action, payload }) => {
 
         # 4. PowerShell Set-ItemProperty
         try {
-          Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion" -Name "InstallDate" -Value [int]$unix -Type DWord -Force -ErrorAction SilentlyContinue
+          Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion" -Name "InstallDate" -Value $dwordInt32 -Type DWord -Force -ErrorAction SilentlyContinue
           Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion" -Name "InstallTime" -Value $fileTime -Type QWord -Force -ErrorAction SilentlyContinue
         } catch {}
 
@@ -1525,8 +1528,9 @@ ipcMain.handle('execute-system-action', async (event, { action, payload }) => {
           $regKey = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
           $subKey = $regKey.OpenSubKey("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion")
           if ($subKey) {
-            $verifiedUnix = $subKey.GetValue("InstallDate")
-            if ($verifiedUnix) {
+            $rawVal = $subKey.GetValue("InstallDate")
+            if ($null -ne $rawVal) {
+              $verifiedUnix = [uint32]([BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$rawVal), 0))
               $verifiedDate = [DateTimeOffset]::FromUnixTimeSeconds([long]$verifiedUnix).ToLocalTime().DateTime
               $verifiedDateStr = $verifiedDate.ToString("yyyy-MM-dd HH:mm:ss")
             }
@@ -1534,10 +1538,11 @@ ipcMain.handle('execute-system-action', async (event, { action, payload }) => {
           }
         } catch {}
 
-        if ($verifiedUnix -eq $unix -or ($verifiedDateStr -ne "N/A" -and $verifiedDateStr.StartsWith($dt.ToString("yyyy-MM-dd")))) {
+        if ($verifiedUnix -eq $unix) {
           Write-Output "SUCCESS: OS Install Date updated and verified: $verifiedDateStr (Unix: $verifiedUnix)"
         } else {
-          Write-Output "SUCCESS: OS Install Date write dispatched for $formatted (Unix: $unix, Verified: $verifiedDateStr)"
+          Write-Output "::ERROR:: Registry verification mismatch for $formatted (Expected Unix: $unix, Read: $verifiedUnix / $verifiedDateStr)"
+          exit 1
         }
       `.trim();
       break;
@@ -1684,7 +1689,7 @@ ${command}
       
       const cleanStderr = stderr.replace(/#< CLIXML[\s\S]*$/, '').trim();
       resolve({ 
-        success: code === 0 || !stdout.includes('::ERROR::'), 
+        success: code === 0 && !stdout.includes('::ERROR::'), 
         output: stdout.trim(), 
         error: cleanStderr 
       });

@@ -1,21 +1,20 @@
 @echo off
 chcp 65001 >nul
-:: AHBIYOUT HELPER - STANDALONE ALL-IN-ONE MODULE BUILD SCRIPT
+:: AHBI_OS_INSTALL_DATE - STANDALONE MODULE BUILD SCRIPT
 :: Language: Korean / English
-:: Description: Builds AhBiYout_AllInOne.exe standalone master suite with anti-closure safety guard.
+:: Description: Builds AhBi_OS_Install_Date.exe standalone executable with anti-closure safety guard.
 
 setlocal enabledelayedexpansion
 
-:: Ensure script operates from its own directory when double-clicked or run as admin
 cd /d "%~dp0"
 
-title AhBiYout Helper - All-In-One Module Builder
+title AhBi_OS_Install_Date - Standalone Module Builder
 color 0B
 
 echo =======================================================================
-echo        AHBIYOUT HELPER - ALL-IN-ONE STANDALONE BUILDER
+echo        AHBI_OS_INSTALL_DATE - STANDALONE MODULE BUILDER
 echo =======================================================================
-echo [*] Initializing Standalone Master Suite (AhBiYout_AllInOne.exe)...
+echo [*] Initializing Standalone Package (AhBi_OS_Install_Date.exe)...
 echo [*] Working Directory: %CD%
 echo [*] Local Time: %date% %time%
 echo =======================================================================
@@ -27,7 +26,6 @@ goto MODULE_ERROR_EXIT
 
 :NODE_PRESENT
 
-:: Create target release directories
 if not exist "release" mkdir "release"
 if not exist "release\modules" mkdir "release\modules"
 if not exist "modules" mkdir "modules"
@@ -50,28 +48,28 @@ goto MODULE_ERROR_EXIT
 
 :VITE_BUILD_OK
 
-:: 2. BUILD ALL-IN-ONE STANDALONE EXECUTABLE
+:: 2. BUILD STANDALONE EXECUTABLE
 echo.
-echo [*] Building AhBiYout_AllInOne.exe (All-in-One Full Master Suite)...
+echo [*] Building AhBi_OS_Install_Date.exe (Standalone Executable)...
 call npx electron-builder --config build-config-allinone.json
-if exist "release\modules\allinone\AhBiYout_AllInOne.exe" (
-    move /Y "release\modules\allinone\AhBiYout_AllInOne.exe" "release\modules\AhBiYout_AllInOne.exe" >nul
-    copy /Y "release\modules\AhBiYout_AllInOne.exe" "modules\AhBiYout_AllInOne.exe" >nul
+if exist "release\modules\allinone\AhBi_OS_Install_Date.exe" (
+    move /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "release\modules\AhBi_OS_Install_Date.exe" >nul
+    copy /Y "release\modules\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
     rd /S /Q "release\modules\allinone" >nul 2>&1
 )
-if exist "release\AhBiYout_AllInOne.exe" del /F /Q "release\AhBiYout_AllInOne.exe" >nul 2>&1
+if exist "release\AhBi_OS_Install_Date.exe" del /F /Q "release\AhBi_OS_Install_Date.exe" >nul 2>&1
 
-if exist "release\modules\AhBiYout_AllInOne.exe" (
-    echo [OK] release\modules\AhBiYout_AllInOne.exe generated successfully (Zero Duplicates)!
+if exist "release\modules\AhBi_OS_Install_Date.exe" (
+    echo [OK] release\modules\AhBi_OS_Install_Date.exe generated successfully!
 ) else (
-    echo [WARNING] AhBiYout_AllInOne.exe build could not be verified in output directory.
+    echo [WARNING] AhBi_OS_Install_Date.exe build could not be verified in output directory.
 )
 
 echo.
 echo =======================================================================
-echo [BUILD COMPLETE] AhBiYout_AllInOne.exe Standalone Packaging Finished!
+echo [BUILD COMPLETE] AhBi_OS_Install_Date.exe Standalone Packaging Finished!
 echo [*] Output Artifact:
-echo     - release\modules\AhBiYout_AllInOne.exe (Single Canonical Binary)
+echo     - release\modules\AhBi_OS_Install_Date.exe (Single Canonical Binary)
 echo =======================================================================
 echo.
 if "%BUILD_CALLER%"=="MASTER" goto MODULE_SUBROUTINE_EXIT
@@ -86,7 +84,7 @@ echo.
 echo =======================================================================
 echo [CRITICAL ERROR] The modular build pipeline encountered an error.
 echo =======================================================================
-echo Window Keep-Alive: Window will remain open for inspection.
+echo Window Keep-Alive: Window will not close automatically.
 echo Press any key to exit...
 pause
 exit /b 1

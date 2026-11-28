@@ -1,17 +1,17 @@
 @echo off
 chcp 65001 >nul
-:: AHBIYOUT HELPER - MODULAR C++ NATIVE SIDECAR ENGINE BUILD PIPELINE
+:: AHBI_OS_INSTALL_DATE - MODULAR C++ NATIVE SIDECAR ENGINE BUILD PIPELINE
 :: Language: English / Korean
 :: Module: Part 1 - Native Engine & Low-Level Win32 Subsystems
 
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-title AhBiYout Helper - C++ Native Engine Builder
+title AhBi_OS_Install_Date - C++ Native Engine Builder
 color 0E
 
 echo =======================================================================
-echo          [PART 1] C++ NATIVE ENGINE SIDECAR BUILD PIPELINE
+echo       AHBI_OS_INSTALL_DATE - C++ NATIVE ENGINE BUILD PIPELINE
 echo =======================================================================
 echo [*] Initializing C++ Native Core (ahbiyout_core.exe) compilation...
 echo [*] Working Directory: %CD%

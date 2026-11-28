@@ -1,24 +1,23 @@
 @echo off
 chcp 65001 >nul
-:: AHBIYOUT HELPER - MASTER MULTI-PART ORCHESTRATOR PIPELINE
+:: AHBI_OS_INSTALL_DATE - MASTER MULTI-PART ORCHESTRATOR PIPELINE
 :: Language: English / Korean
 :: Description: Orchestrates Part 1 (C++), Part 2 (Web), Part 3 (Tauri), Part 4 (Installer)
 
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-title AhBiYout Helper - Master Orchestrator Pipeline
+title AhBi_OS_Install_Date - Master Orchestrator Pipeline
 color 0A
 
 echo =======================================================================
-echo         AHBIYOUT HELPER - MASTER MULTI-PART BUILD PIPELINE
+echo      AHBI_OS_INSTALL_DATE - MASTER MULTI-PART BUILD PIPELINE
 echo =======================================================================
 echo [*] Initializing complete coordinated multi-part build suite...
 echo [*] Working Directory: %CD%
 echo [*] Local Time: %date% %time%
 echo =======================================================================
 
-:: Set Master Caller Flag so subroutines return cleanly without pausing
 set "BUILD_CALLER=MASTER"
 
 :: STEP 1: C++ Native Engine Sidecar (ahbiyout_core.exe)
@@ -47,7 +46,7 @@ goto PIPELINE_ERROR_EXIT
 :STEP2_OK
 echo [OK] Step 2 succeeded.
 
-:: STEP 3: Ultra-Lightweight Standalone Suite (AhBiYout_AllInOne.exe - Tauri Engine)
+:: STEP 3: Ultra-Lightweight Standalone Binary (AhBi_OS_Install_Date.exe - Tauri Engine)
 echo.
 echo =======================================================================
 echo [*] [STEP 3/4] Invoking Ultra-Lightweight Standalone Pipeline (build_tauri_modules.bat)...
@@ -59,7 +58,7 @@ echo [WARNING] build_tauri_modules.bat returned non-zero code. Trying fallback e
 call build_modules.bat
 if %ERRORLEVEL% EQU 0 goto STEP3_OK
 
-echo [ERROR] Step 3 (Standalone All-In-One Suite) failed. Aborting pipeline.
+echo [ERROR] Step 3 (Standalone Binary) failed. Aborting pipeline.
 goto PIPELINE_ERROR_EXIT
 
 :STEP3_OK
@@ -78,36 +77,33 @@ goto PIPELINE_ERROR_EXIT
 :STEP4_OK
 echo [OK] Step 4 succeeded.
 
-:: SUMMARY & AUTO-EXPLORER (STRICT SINGLE-FILE ARCHITECTURE: ZERO DUPLICATES)
+:: SUMMARY & AUTO-EXPLORER
 echo.
 echo =======================================================================
 echo    [SUCCESS] ALL MULTI-PART PIPELINES EXECUTED SUCCESSFULLY!
 echo =======================================================================
 
-:: 1. Ensure all individual subfolders exist
 if not exist "release\installer" mkdir "release\installer"
 if not exist "release\modules" mkdir "release\modules"
 if not exist "release\bin" mkdir "release\bin"
 if not exist "release\web" mkdir "release\web"
 
-:: 2. Ensure web frontend assets are synchronized into release\web\
 if exist "dist" xcopy /E /I /Y "dist" "release\web" >nul 2>&1
 
-:: 3. Clean up any leftover duplicate root binaries to maintain strict single-file rule
 for %%F in (release\*.exe) do (
     del /F /Q "%%F" >nul 2>&1
 )
 
 echo [*] Strict Single-File Architecture (Zero Duplicates in release\):
 echo.
-echo     📁 release\
-echo     ├── 📁 installer\ (Windows Setup and Portable Installers)
+echo     release\
+echo     ├── installer\ (Windows Setup and Portable Installers)
 if exist "release\installer" for %%I in (release\installer\*.exe) do echo     │   ├── %%~nxI
-echo     ├── 📁 modules\ (Standalone Master Suite - Single Canonical Binary)
-if exist "release\modules\AhBiYout_AllInOne.exe" echo     │   └── AhBiYout_AllInOne.exe (★ All-in-One Master Suite)
-echo     ├── 📁 bin\ (Native C++ Sidecar Engine - Single Canonical Binary)
+echo     ├── modules\ (Standalone Executable - Single Canonical Binary)
+if exist "release\modules\AhBi_OS_Install_Date.exe" echo     │   └── AhBi_OS_Install_Date.exe
+echo     ├── bin\ (Native C++ Sidecar Engine - Single Canonical Binary)
 if exist "release\bin\ahbiyout_core.exe" echo     │   └── ahbiyout_core.exe
-echo     └── 📁 web\ (Production Frontend Bundle Assets)
+echo     └── web\ (Production Frontend Bundle Assets)
 if exist "release\web\index.html" echo         └── index.html + assets\
 echo =======================================================================
 echo.
@@ -123,7 +119,6 @@ echo.
 echo =======================================================================
 echo [CRITICAL ERROR] The multi-part build pipeline encountered an error.
 echo =======================================================================
-echo Window Keep-Alive: Window will not close automatically.
 echo Review the error log above. Press any key to return...
 pause
 exit /b 1

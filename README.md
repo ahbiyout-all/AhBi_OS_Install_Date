@@ -1,6 +1,9 @@
-# 📅 OS Install Date & Time Change & Immediate Verification Utility
+# 📅 AhBi_OS_Install_Date
 
 A high-performance Windows utility dedicated to modifying OS installation date and time in the HKLM Registry with real-time verification.
+
+## 🔗 Official Repository
+- **GitHub**: [https://github.com/ahbiyout-all/AhBi_OS_Install_Date](https://github.com/ahbiyout-all/AhBi_OS_Install_Date)
 
 ## 🚀 Key Features
 - **Registry Modification**: Updates both `InstallDate` (DWORD) and `InstallTime` (QWORD) in `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion`.

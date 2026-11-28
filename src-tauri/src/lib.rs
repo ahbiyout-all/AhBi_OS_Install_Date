@@ -62,7 +62,7 @@ async fn run_powershell(script: String) -> CommandResult {
             };
             
             CommandResult {
-                success: output.status.success() || !stdout.contains("::ERROR::"),
+                success: output.status.success() && !stdout.contains("::ERROR::"),
                 output: if stdout.is_empty() { None } else { Some(stdout) },
                 error: if clean_stderr.is_empty() { None } else { Some(clean_stderr) },
             }

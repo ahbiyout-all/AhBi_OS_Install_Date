@@ -48,12 +48,12 @@ jobs:
       - name: Build Web Frontend (Vite)
         run: npm run build
         env:
-          VITE_PORT: 28080
+          VITE_PORT: 3000
 
       - name: Compress Web Dist Assets
         shell: pwsh
         run: |
-          Compress-Archive -Path dist\* -DestinationPath "dist/AhBiYout-Helper-WebAssets-${{ steps.sync_ver.outputs.VERSION_TAG }}.zip" -Force
+          Compress-Archive -Path dist\* -DestinationPath "dist/AhBi_OS_Install_Date-WebAssets-${{ steps.sync_ver.outputs.VERSION_TAG }}.zip" -Force
 
       - name: Setup Developer Command Prompt & Compile Native C++ Sidecar
         uses: ilammy/msvc-dev-cmd@v1
@@ -64,7 +64,7 @@ jobs:
         run: |
           if not exist bin mkdir bin
           if not exist release mkdir release
-          cl.exe /O2 /EHsc /Fe:bin\ahbiyout_core.exe src/services/ahbiyout-core.cpp src/native/AhBiTimerOpt.cpp src/native/AhBiShareAcl.cpp src/native/AhBiHiveMount.cpp src/native/AhBiDiskRaw.cpp src/native/AhBiVssLite.cpp src/native/AhBiNetFast.cpp src/native/AhBiAccountSam.cpp src/native/AhBiBcdBoot.cpp src/native/AhBiMemPurge.cpp src/native/AhBiFileUnlock.cpp src/native/AhBiCpuTopology.cpp src/native/AhBiScmOpt.cpp src/native/AhBiEvtClean.cpp src/native/AhBiAudioOpt.cpp src/native/AhBiSysRestore.cpp src/native/AhBiGpuOpt.cpp src/native/AhBiAutoRun.cpp Advapi32.lib Netapi32.lib User32.lib Shell32.lib Winmm.lib Avrt.lib Ole32.lib Ws2_32.lib Iphlpapi.lib Shlwapi.lib Psapi.lib Powrprof.lib Dxgi.lib Version.lib
+          cl.exe /O2 /EHsc /Fe:bin\ahbiyout_core.exe src/services/ahbiyout-core.cpp src/native/AhBiTimerOpt.cpp src/native/AhBiShareAcl.cpp src/native/AhBiHiveMount.cpp src/native/AhBiDiskRaw.cpp src/native/AhBiVssLite.cpp src/native/AhBiNetFast.cpp src/native/AhBiAccountSam.cpp src/native/AhBiBcdBoot.cpp src/native/AhBiMemPurge.cpp src/native/AhBiFileUnlock.cpp src/native/AhBiCpuTopology.cpp src/native/AhBiScmOpt.cpp src/native/AhBiEvtClean.cpp src/native/AhBiAudioOpt.cpp src/native/AhBiSysRestore.cpp src/native/AhBiGpuOpt.cpp src/native/AhBiAutoRun.cpp Advapi32.lib Netapi32.lib User32.lib Shell32.lib Winmm.lib Avrt.lib Ole32.lib Uuid.lib Ws2_32.lib Iphlpapi.lib Shlwapi.lib Psapi.lib Powrprof.lib Dxgi.lib Version.lib
           if exist bin\ahbiyout_core.exe copy /Y bin\ahbiyout_core.exe release\ahbiyout_core.exe
           if exist bin\ahbiyout_core.exe if not exist release\bin mkdir release\bin
           if exist bin\ahbiyout_core.exe copy /Y bin\ahbiyout_core.exe release\bin\ahbiyout_core.exe
@@ -89,7 +89,7 @@ jobs:
               const latest = sections[1] ? '# ' + sections[1] : txt.slice(0, 2000);
               fs.writeFileSync('RELEASE_CHANGELOG.md', latest.trim());
             } catch (e) {
-              fs.writeFileSync('RELEASE_CHANGELOG.md', 'AhBiYout Helper Release ' + process.env.GITHUB_REF_NAME);
+              fs.writeFileSync('RELEASE_CHANGELOG.md', 'AhBi_OS_Install_Date Release ' + process.env.GITHUB_REF_NAME);
             }
           "
 
@@ -97,7 +97,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.sync_ver.outputs.VERSION_TAG }}
-          name: AhBiYout Helper ${{ steps.sync_ver.outputs.VERSION_TAG }}
+          name: AhBi_OS_Install_Date ${{ steps.sync_ver.outputs.VERSION_TAG }}
           body_path: RELEASE_CHANGELOG.md
           draft: false
           prerelease: false
@@ -115,6 +115,6 @@ jobs:
       - name: Upload Build Artifacts Backup
         uses: actions/upload-artifact@v4
         with:
-          name: ahbiyout-helper-build-dist
+          name: ahbi-os-install-date-build-dist
           path: dist/
           retention-days: 14

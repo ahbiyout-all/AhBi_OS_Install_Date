@@ -1,13 +1,13 @@
-# AHBIYOUT HELPER - STANDALONE ALL-IN-ONE MODULE POWERSHELL BUILDER
-# Description: Builds AhBiYout_AllInOne.exe standalone master suite.
+# AHBI_OS_INSTALL_DATE - STANDALONE MODULE POWERSHELL BUILDER
+# Description: Builds AhBi_OS_Install_Date.exe standalone executable.
 
 Set-Location $PSScriptRoot
 
-$Host.UI.RawUI.WindowTitle = "AhBiYout Helper - All-In-One Builder"
+$Host.UI.RawUI.WindowTitle = "AhBi_OS_Install_Date - Standalone Builder"
 Write-Host "=======================================================================" -ForegroundColor Cyan
-Write-Host "    AHBIYOUT HELPER - ALL-IN-ONE STANDALONE POWERSHELL BUILDER" -ForegroundColor Cyan
+Write-Host "       AHBI_OS_INSTALL_DATE - STANDALONE POWERSHELL BUILDER" -ForegroundColor Cyan
 Write-Host "=======================================================================" -ForegroundColor Cyan
-Write-Host "[*] Initializing Standalone Master Suite (AhBiYout_AllInOne.exe)..." -ForegroundColor Yellow
+Write-Host "[*] Initializing Standalone Package (AhBi_OS_Install_Date.exe)..." -ForegroundColor Yellow
 Write-Host "[*] Working Directory: $PSScriptRoot" -ForegroundColor Yellow
 Write-Host "[*] Local Time: $(Get-Date)" -ForegroundColor Yellow
 Write-Host "=======================================================================" -ForegroundColor Cyan
@@ -30,30 +30,28 @@ Write-Host "`n[*] Resolving dependencies and building production assets..." -For
 npm run build
 if ($LASTEXITCODE -ne 0) { Write-Host "[ERROR] Production build failed." -ForegroundColor Red; exit 1 }
 
-Write-Host "`n[*] Packaging AhBiYout_AllInOne.exe (All-in-One Full Master Suite)..." -ForegroundColor Green
+Write-Host "`n[*] Packaging AhBi_OS_Install_Date.exe..." -ForegroundColor Green
 if (Test-Path "build-config-allinone.json") {
     npx electron-builder --config build-config-allinone.json
-    $subPath = Join-Path $releaseModulesDir "allinone\AhBiYout_AllInOne.exe"
-    $dest1 = Join-Path $releaseDir "AhBiYout_AllInOne.exe"
-    $dest2 = Join-Path $releaseModulesDir "AhBiYout_AllInOne.exe"
-    $dest3 = Join-Path $modulesDir "AhBiYout_AllInOne.exe"
+    $subPath = Join-Path $releaseModulesDir "allinone\AhBi_OS_Install_Date.exe"
+    $dest2 = Join-Path $releaseModulesDir "AhBi_OS_Install_Date.exe"
+    $dest3 = Join-Path $modulesDir "AhBi_OS_Install_Date.exe"
 
     if (Test-Path $subPath) {
-        Copy-Item $subPath $dest1 -Force
-        Copy-Item $subPath $dest2 -Force
-        Copy-Item $subPath $dest3 -Force
-        Write-Host "[OK] AhBiYout_AllInOne.exe generated successfully!" -ForegroundColor Cyan
-    } elseif (Test-Path $dest2) {
-        Copy-Item $dest2 $dest1 -Force
+        Move-Item $subPath $dest2 -Force
         Copy-Item $dest2 $dest3 -Force
-        Write-Host "[OK] AhBiYout_AllInOne.exe generated successfully!" -ForegroundColor Cyan
+        Remove-Item (Join-Path $releaseModulesDir "allinone") -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Host "[OK] AhBi_OS_Install_Date.exe generated successfully!" -ForegroundColor Cyan
+    } elseif (Test-Path $dest2) {
+        Copy-Item $dest2 $dest3 -Force
+        Write-Host "[OK] AhBi_OS_Install_Date.exe generated successfully!" -ForegroundColor Cyan
     }
 } else {
     Write-Host "[ERROR] build-config-allinone.json not found." -ForegroundColor Red
 }
 
 Write-Host "`n=======================================================================" -ForegroundColor Cyan
-Write-Host "[BUILD COMPLETE] AhBiYout_AllInOne.exe packaging finished!" -ForegroundColor Green
-Write-Host "[*] Output: release\AhBiYout_AllInOne.exe" -ForegroundColor Yellow
+Write-Host "[BUILD COMPLETE] AhBi_OS_Install_Date.exe packaging finished!" -ForegroundColor Green
+Write-Host "[*] Output: release\modules\AhBi_OS_Install_Date.exe" -ForegroundColor Yellow
 Write-Host "=======================================================================" -ForegroundColor Cyan
 Read-Host "Press Enter to exit..."

@@ -1,7 +1,7 @@
 {
-  "productName": "AhBiYout-Helper",
-  "version": "18.43.6",
-  "identifier": "com.ahbiyout.helper",
+  "productName": "AhBi_OS_Install_Date",
+  "version": "1.0.5",
+  "identifier": "com.ahbiyout.osinstalldate",
   "build": {
     "frontendDist": "../dist"
   },
@@ -19,7 +19,7 @@
     ],
     "publisher": "CISNET / AhBiYout",
     "copyright": "Copyright © 1998-2026 AhBiYout. All rights reserved.",
-    "shortDescription": "AhBiYout Sharing Helper for Windows",
-    "longDescription": "AhBiYout Helper Windows Network Sharing, System Repair & Precision Diagnostics Suite - CISNET (http://www.cisnet.co.kr/)"
+    "shortDescription": "AhBi_OS_Install_Date Utility for Windows",
+    "longDescription": "AhBi_OS_Install_Date - Precision Windows Registry OS Install Date & Time Changer with Real-time Verification (https://github.com/ahbiyout-all/AhBi_OS_Install_Date)"
   }
 }
