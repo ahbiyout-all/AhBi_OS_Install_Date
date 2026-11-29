@@ -1,6 +1,6 @@
 {
   "name": "ahbi-os-install-date",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "main": "main.js",
   "description": "AhBi_OS_Install_Date Utility",
   "engines": {
@@ -75,51 +75,40 @@
       "package.json",
       "icon.ico",
       "public/config.json",
+      "!docs/**",
+      "!installer/**",
+      "!modules/**",
+      "!scripts/**",
+      "!src/**",
+      "!src-tauri/**",
+      "!release/**",
       "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples,doc,docs,benchmark,benchmarks,demo}",
       "!**/node_modules/*.d.ts",
       "!**/node_modules/.bin",
       "!**/node_modules/**/{CHANGELOG*,Changelog*,README*,Readme*,readme*,LICENSE*,License*,CONTRIBUTING*,TODO*,AUTHORS*,Makefile,*.mk,*.sln,*.vcproj,*.vcxproj}",
       "!**/node_modules/**/*.{map,md,markdown,ts,tsx,jsx,gyp,gypi,c,h,cpp,hpp,def,obj,o,a,lib,rc,cc,s,sh,cmd,ps1,psm1}",
-      "!**/*.{map,md,markdown,ts,tsx,jsx}"
+      "!**/*.{map,md,markdown,ts,tsx,jsx,iss,isl,nsh,bat,ps1,log}"
     ],
     "directories": {
       "output": "release"
     },
     "extraFiles": [
       {
-        "from": "modules",
-        "to": "modules",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
         "from": "bin",
         "to": "bin",
         "filter": [
-          "**/*"
+          "ahbiyout_core.exe"
         ]
       }
     ],
     "win": {
       "target": [
-        "nsis",
         "portable",
         "dir"
       ],
       "requestedExecutionLevel": "requireAdministrator",
       "icon": "icon.ico",
       "legalTrademarks": "AhBi_OS_Install_Date™ AhBiYout ((주)청운정보시스템 / cisnet.co.kr). All rights reserved."
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": true,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": "always",
-      "createStartMenuShortcut": true,
-      "shortcutName": "AhBi_OS_Install_Date",
-      "artifactName": "AhBi_OS_Install_Date-Setup.${ext}",
-      "include": "installer.nsh"
     },
     "portable": {
       "artifactName": "AhBi_OS_Install_Date-Portable.${ext}",

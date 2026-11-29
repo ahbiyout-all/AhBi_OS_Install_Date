@@ -1,3 +1,49 @@
+# 🛠 AhBi_OS_Install_Date v1.4.0 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.4.0 (Dedicated Inno Setup 6 Unpacked Installer, Silent Firewall Rules, Unattended Setup & Self-Update)
+- **배포일**: 2026년 11월 29일
+- **구분**: 마이너 (MINOR)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. 고유 AppID 기반 전용 Inno Setup 6 스크립트 및 폴더 풀림(Unpacked Multi-File) 설치 (`installer/AhBi_OS_Install_Date.iss`, `installer/Korean.isl`, `installer/LICENSE_KO.txt`, `installer/LICENSE_EN.txt`, `package.json`)
+- **고유 `AppId` 및 표준 설치 디렉터리 구성**:
+  - 고정 GUID `AppId={{8F4A2C9E-3B17-4D6A-9E52-1C7B8A4F3012}` 및 `{app}\bin`, `{app}\Logs`, `{app}\Backups` 폴더 구조를 보장하는 전용 Inno Setup 6 스크립트(`installer/AhBi_OS_Install_Date.iss`)를 신설했습니다.
+  - English GitHub Actions Runner 환경에서도 한국어 UI가 깨지지 않도록 Inno Setup 6 `Default.isl` 기반 한국어 오버레이(`installer/Korean.isl`)와 UTF-8 BOM 인코딩을 적용했습니다.
+- **언팩 설치 파일 점검 및 불필요한 문서·중복 포터블 파일 완전 제거** (`package.json`, `build_installer.bat`, `build_release.bat`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`):
+  - 기존 `package.json`의 `extraFiles`에 포함되어 설치 폴더와 인스톨러 용량을 약 85 MB 이상 불리던 중복 포터블 폴더(`modules/`)를 제거하고, `bin\ahbiyout_core.exe`만 선별 복사하도록 정비했습니다.
+  - `LICENSE.electron.txt`, `LICENSES.chromium.html`, `*.md`, `*.txt`, `*.log`, `*.pdb`, `*Portable*` 등 불필요한 문서·포터블 파일을 패키징 및 `.iss` `[Files]` 단계에서 엄격히 제외하고, CI/Release 워크플로에 자동 감사(`Audit Unpacked Files`) 단계를 추가했습니다.
+
+### 2. 엄격한 설치 순서, Windows 프로그램 추가/제거 정식 등록 및 무인 설치 지원 (`installer/AhBi_OS_Install_Date.iss`, `install.bat`)
+- **표준 설치 진행 순서 구현**:
+  1. 기존 실행 중인 앱 강제 종료 (`AhBi_OS_Install_Date.exe`, `AhBi_OS_Install_Date-Lite.exe`, `ahbiyout_core.exe`)
+  2. 기존 설치 버전(Inno Setup GUID 및 구형 NSIS/수동 등록 항목) 탐지 시 무인 자동 제거
+  3. 한국어 / 영어 선택 및 사용권 계약(라이선스) 동의 (`LICENSE_KO.txt` / `LICENSE_EN.txt`)
+  4. 폴더 풀림(Unpacked Multi-File) 개별 파일 설치 및 Windows **프로그램 추가/제거** 공식 등록
+  5. **바탕화면 바로가기** 체크박스(기본 선택) 제공
+  6. 설치 완료 후 앱 실행(`skipifsilent` 적용으로 무인 설치 시 자동 건너뛰기)
+- **무인 설치(Unattended / Silent) 지원**:
+  - `/SILENT`, `/VERYSILENT`, `/SUPPRESSMSGBOXES`, `/NORESTART`, `/DIR="경로"`, `/TASKS="desktopicon"`, `/LANG=korean|english` 표준 Inno Setup 무인 설치 옵션을 모두 지원합니다.
+
+### 3. 설치 단계 Windows 방화벽 규칙 사전 자동 등록 (기본 이름 + 버전 이름 동시 등록) (`installer/AhBi_OS_Install_Date.iss`, `install.bat`)
+- **모든 필수 실행 파일의 방화벽 규칙 조용한 사전 등록(`ssPostInstall`)**:
+  - 앱 본체(`{app}\AhBi_OS_Install_Date.exe`)와 C++ 네이티브 사이드카(`{app}\bin\ahbiyout_core.exe`) 모두에 대해 인바운드·아웃바운드 허용 규칙을 `netsh.exe`로 조용히 등록합니다.
+  - 기본 앱 이름(`AhBi_OS_Install_Date`, `AhBi_OS_Install_Date Core (ahbiyout_core)`)과 버전 정보가 포함된 이름(`AhBi_OS_Install_Date v1.4.0`, `AhBi_OS_Install_Date Core (ahbiyout_core) v1.4.0`)을 **함께** 등록하며, 프로그램 제거(`usUninstall`) 시 등록된 방화벽 규칙도 깔끔하게 정리합니다.
+
+### 4. 사용자 확인 후 전 에디션 셀프 업데이트 구조 확장 (`main.js`, `src/services/systemApi.ts`, `src/services/gitHubUpdaterService.ts`, `src/components/GitHubUpdateModal.tsx`)
+- **설치형(`Setup`) · 포터블(`Portable`) · 라이트(`Lite`) 통합 셀프 업데이트**:
+  - 기존 포터블/라이트 셀프 교체 업데이트에 더해, Inno Setup으로 설치된 환경에서도 사용자가 업데이트 알림에서 승인을 누르면 최신 `AhBi_OS_Install_Date-Setup-*.exe`를 내려받아 PE 헤더 검증 후 `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /DIR="..."` 무인 업그레이드 및 자동 재실행을 수행합니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `package-lock.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src/services/ahbiyout_core.rc`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer/AhBi_OS_Install_Date.iss`, `installer.nsh`, `install.bat`, `build*.bat`, `github_sync.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.4.0`)
+
+---
+
 # 🛠 AhBi_OS_Install_Date v1.3.0 패치 노트 (Patch Notes)
 
 ## 📅 패치 개요

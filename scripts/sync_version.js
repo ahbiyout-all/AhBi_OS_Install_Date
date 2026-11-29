@@ -48,7 +48,11 @@ function updateFile(relPath, replacerFn) {
     return;
   }
   const original = fs.readFileSync(fullPath, 'utf8');
-  const updated = replacerFn(original);
+  const hasBom = original.startsWith('\uFEFF');
+  let updated = replacerFn(original);
+  if (hasBom && !updated.startsWith('\uFEFF')) {
+    updated = '\uFEFF' + updated;
+  }
   if (original !== updated) {
     fs.writeFileSync(fullPath, updated, 'utf8');
     console.log(`[UPDATED] ${relPath} -> ${version}`);
@@ -90,13 +94,19 @@ updateFile('src-tauri/Cargo.toml', (content) => {
   return content.replace(/^version\s*=\s*"[^"]+"/m, `version = "${version}"`);
 });
 
-// 7. installer.nsh & install.bat
+// 7. installer/AhBi_OS_Install_Date.iss, installer.nsh & install.bat
+updateFile('installer/AhBi_OS_Install_Date.iss', (content) => {
+  return content.replace(/(#define MyAppVersion\s+)"[^"]+"/g, `$1"${version}"`);
+});
+
 updateFile('installer.nsh', (content) => {
   return content.replace(/v\d+\.\d+\.\d+/g, vTag);
 });
 
 updateFile('install.bat', (content) => {
-  return content.replace(/'DisplayVersion' -Value '[^']+'/g, `'DisplayVersion' -Value '${version}'`);
+  let res = content.replace(/'DisplayVersion' -Value '[^']+'/g, `'DisplayVersion' -Value '${version}'`);
+  res = res.replace(/(set "APP_VERSION=)[^"]+(")/g, `$1${version}$2`);
+  return res;
 });
 
 // 8. Batch files fallback versions

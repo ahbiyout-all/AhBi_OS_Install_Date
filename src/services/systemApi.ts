@@ -296,7 +296,8 @@ export const systemApi = {
   performPortableSelfUpdate: async (
     downloadUrl: string,
     expectedSize?: number,
-    onProgress?: (data: { stage: string; percent: number; downloadedBytes?: number; totalBytes?: number; targetPath?: string }) => void
+    onProgress?: (data: { stage: string; percent: number; downloadedBytes?: number; totalBytes?: number; targetPath?: string }) => void,
+    updateMode?: 'installer' | 'portable'
   ): Promise<{ success: boolean; code?: string; targetPath?: string; message?: string; error?: string }> => {
     if (isTauri()) {
       try {
@@ -329,7 +330,7 @@ export const systemApi = {
         unsubscribe = window.electron.onPortableUpdateProgress(onProgress);
       }
       try {
-        return await window.electron.performPortableSelfUpdate({ downloadUrl, expectedSize });
+        return await window.electron.performPortableSelfUpdate({ downloadUrl, expectedSize, updateMode });
       } finally {
         unsubscribe?.();
       }
@@ -338,7 +339,7 @@ export const systemApi = {
     return {
       success: false,
       code: 'WEB_PREVIEW',
-      error: '웹 미리보기 환경에서는 로컬 포터블(.exe) 파일 교체를 직접 실행할 수 없습니다. 데스크톱 포터블 앱에서 실행하거나 아래 수동 다운로드를 이용하세요.',
+      error: '웹 미리보기 환경에서는 로컬 실행 파일 자동 교체를 직접 실행할 수 없습니다. 설치된 앱이나 포터블(.exe)에서 실행하거나 아래 수동 다운로드를 이용하세요.',
     };
   }
 };

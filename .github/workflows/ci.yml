@@ -166,22 +166,59 @@ jobs:
             Remove-Item $archive -Force -ErrorAction SilentlyContinue
           }
 
-      - name: Build Standalone & Windows Installers
+      - name: Ensure Inno Setup 6 (ISCC.exe) is Available
+        shell: pwsh
+        run: |
+          $iscc = @(
+            "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+            "C:\Program Files\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            $cmd = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+            if ($cmd) { $iscc = $cmd.Source }
+          }
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = @(
+              "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+              "C:\Program Files\Inno Setup 6\ISCC.exe"
+            ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) {
+            throw "Inno Setup 6 ISCC.exe not found"
+          }
+          "ISCC_EXE=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Build Clean Unpacked App, Portable & Inno Setup Installer
         shell: cmd
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
-          if not exist modules mkdir modules
-          call npx electron-builder --config build-config-allinone.json --publish never
+          if exist "release\win-unpacked" rd /S /Q "release\win-unpacked"
+          if exist "modules" rd /S /Q "modules"
+          call npx electron-builder --win portable dir --publish never
           if errorlevel 1 exit /b %errorlevel%
-          if not exist "release\modules\allinone\AhBi_OS_Install_Date.exe" exit /b 1
-          copy /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
-          if errorlevel 1 exit /b %errorlevel%
-          rd /S /Q "release\modules\allinone" >nul 2>&1
-          call npx electron-builder --win nsis portable --publish never
-          if errorlevel 1 exit /b %errorlevel%
-          if not exist "release\AhBi_OS_Install_Date-Setup.exe" exit /b 1
+          if not exist "release\win-unpacked\AhBi_OS_Install_Date.exe" exit /b 1
           if not exist "release\AhBi_OS_Install_Date-Portable.exe" exit /b 1
+          if exist "release\win-unpacked\LICENSE.electron.txt" del /F /Q "release\win-unpacked\LICENSE.electron.txt"
+          if exist "release\win-unpacked\LICENSES.chromium.html" del /F /Q "release\win-unpacked\LICENSES.chromium.html"
+          if exist "release\win-unpacked\modules" rd /S /Q "release\win-unpacked\modules"
+          if exist "release\win-unpacked\docs" rd /S /Q "release\win-unpacked\docs"
+          for /f "tokens=*" %%V in ('node -e "console.log(require('./package.json').version)"') do set "PKG_VER=%%V"
+          "%ISCC_EXE%" /DMyAppVersion=!PKG_VER! "installer\AhBi_OS_Install_Date.iss"
+          if errorlevel 1 exit /b %errorlevel%
+          if not exist "release\AhBi_OS_Install_Date-Setup-v!PKG_VER!.exe" exit /b 1
+          move /Y "release\AhBi_OS_Install_Date-Setup-v!PKG_VER!.exe" "release\AhBi_OS_Install_Date-Setup.exe"
+          if errorlevel 1 exit /b %errorlevel%
+
+      - name: Audit Unpacked Files (Zero Docs or Portable Duplicates)
+        shell: bash
+        run: |
+          test ! -d release/win-unpacked/modules
+          test ! -d release/win-unpacked/docs
+          test ! -f release/win-unpacked/LICENSE.electron.txt
+          test ! -f release/win-unpacked/LICENSES.chromium.html
+          ! find release/win-unpacked -maxdepth 2 \( -iname "*portable*" -o -iname "*.md" -o -iname "*.log" \) | grep -q .
 
       - name: Build Lightweight Lite Edition (Tauri WebView2)
         shell: cmd

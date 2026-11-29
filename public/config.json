@@ -1,6 +1,6 @@
 {
   "appName": "AhBi_OS_Install_Date",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "architecture": "all_in_one_standalone",
   "defaultApp": "allinone",
   "modules": [

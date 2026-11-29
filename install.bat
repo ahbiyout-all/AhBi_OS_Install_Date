@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 :: AHBI_OS_INSTALL_DATE - AUTOMATED SYSTEM INSTALLER SCRIPT
-:: Description: Deploys AhBi_OS_Install_Date and its native C++ engine to Program Files.
+:: Description: Unpacked multi-file installation with silent process kill, cleanup, Add/Remove registration & firewall rules.
 
 cd /d "%~dp0"
 setlocal enabledelayedexpansion
@@ -9,127 +9,88 @@ setlocal enabledelayedexpansion
 title AhBi_OS_Install_Date - System Installer
 color 0B
 
+set "DEFAULT_INSTALL_PATH=C:\Program Files\AhBi_OS_Install_Date"
+set "TARGET_PATH=%DEFAULT_INSTALL_PATH%"
+set "APP_VERSION=1.4.0"
+
 echo =======================================================================
 echo        AHBI_OS_INSTALL_DATE - SYSTEM INSTALLATION WIZARD
 echo =======================================================================
-echo [*] Local Time: %date% %time%
-echo.
-
-set "DEFAULT_INSTALL_PATH=C:\Program Files\AhBi_OS_Install_Date"
-set "TARGET_PATH=%DEFAULT_INSTALL_PATH%"
-
-echo [!] Target Installation Directory:
-echo     "%TARGET_PATH%"
-echo.
-echo =======================================================================
-echo          [INSTALLATION MANIFEST - FILES AND MODULES]
-echo =======================================================================
-echo     Target: %TARGET_PATH%\
-echo     ├── AhBi_OS_Install_Date.exe (Main Executable)
-echo     ├── \modules\
-echo     │   └── AhBi_OS_Install_Date.exe (Standalone Binary)
-echo     ├── \bin\
-echo     │   └── ahbiyout_core.exe (Native C++ Core)
-echo     ├── \Logs\
-echo     ├── \Backups\
-echo     ├── Desktop Shortcut: %%USERPROFILE%%\Desktop\AhBi_OS_Install_Date.lnk
-echo     └── Registry: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\AhBiOSInstallDate
-echo =======================================================================
-
-echo [*] Starting automated deployment via PowerShell...
+echo [*] Target Directory: "%TARGET_PATH%"
+echo [*] Deploying unpacked multi-file runtime + firewall rules...
 echo.
 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& {
     $installPath = '%TARGET_PATH%';
     $sourceDir = '%~dp0';
     $appName = 'AhBi_OS_Install_Date';
+    $appVersion = '%APP_VERSION%';
     $registryPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\AhBiOSInstallDate';
 
-    Write-Host '[1/6] Creating Target Directories at:' -ForegroundColor Cyan;
-    Write-Host '      ' $installPath -ForegroundColor Yellow;
+    Write-Host '[1/6] Force-closing running instances...' -ForegroundColor Cyan;
+    foreach ($procName in @('AhBi_OS_Install_Date', 'AhBi_OS_Install_Date-Lite', 'ahbiyout_core')) {
+        Get-Process -Name $procName -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    }
+    Start-Sleep -Milliseconds 300
 
-    $modulesDir = Join-Path -Path $installPath -ChildPath 'modules';
-    $binDir = Join-Path -Path $installPath -ChildPath 'bin';
-    $logsDir = Join-Path -Path $installPath -ChildPath 'Logs';
-    $backupsDir = Join-Path -Path $installPath -ChildPath 'Backups';
-
-    $dirs = @($installPath, $modulesDir, $binDir, $logsDir, $backupsDir);
-    foreach ($d in $dirs) {
+    Write-Host '[2/6] Preparing directory layout...' -ForegroundColor Cyan;
+    foreach ($d in @($installPath, (Join-Path $installPath 'bin'), (Join-Path $installPath 'Logs'), (Join-Path $installPath 'Backups'))) {
         if (!(Test-Path -Path $d)) {
             New-Item -ItemType Directory -Path $d -Force | Out-Null
-            Write-Host '  [+] Created:' $d -ForegroundColor Green
         }
     }
 
-    Write-Host '`n[2/6] Deploying Main Executable...' -ForegroundColor Cyan;
-    $mainExe = Join-Path -Path $installPath -ChildPath 'AhBi_OS_Install_Date.exe';
-    $sourceExe = '';
-    $possibleSources = @(
-        (Join-Path $sourceDir 'AhBi_OS_Install_Date.exe'),
-        (Join-Path $sourceDir 'release\modules\AhBi_OS_Install_Date.exe'),
-        (Join-Path $sourceDir 'modules\AhBi_OS_Install_Date.exe'),
-        (Join-Path $sourceDir 'release\AhBi_OS_Install_Date.exe'),
-        (Join-Path $sourceDir 'release\win-unpacked\AhBi_OS_Install_Date.exe')
-    );
-    foreach ($s in $possibleSources) {
-        if (Test-Path $s) { $sourceExe = $s; break; }
-    }
-
-    if ($sourceExe -ne '') {
-        Copy-Item -Path $sourceExe -Destination $mainExe -Force
-        Copy-Item -Path $sourceExe -Destination (Join-Path $modulesDir 'AhBi_OS_Install_Date.exe') -Force
-        Write-Host '  [+] Deployed Main Executable:' $mainExe -ForegroundColor Green
-    } else {
-        Write-Host '  [!] Main source exe not found in release folder.' -ForegroundColor Yellow
-    }
-
-    Write-Host '`n[3/6] Linking Native C++ Core Sidecar...' -ForegroundColor Cyan;
-    $coreExe = Join-Path -Path $binDir -ChildPath 'ahbiyout_core.exe';
-    $possibleCoreSources = @(
-        (Join-Path $sourceDir 'ahbiyout_core.exe'),
-        (Join-Path $sourceDir 'bin\ahbiyout_core.exe'),
-        (Join-Path $sourceDir 'release\bin\ahbiyout_core.exe')
-    );
-    foreach ($cs in $possibleCoreSources) {
-        if (Test-Path $cs) {
-            Copy-Item -Path $cs -Destination $coreExe -Force
-            Write-Host '  [+] Deployed Native Sidecar:' $coreExe -ForegroundColor Green
-            break;
+    Write-Host '[3/6] Deploying unpacked runtime files (excluding docs/portable)...' -ForegroundColor Cyan;
+    $unpackedDir = Join-Path $sourceDir 'release\win-unpacked';
+    if (Test-Path $unpackedDir) {
+        Get-ChildItem -Path $unpackedDir | Where-Object {
+            $_.Name -notmatch '^(LICENSE|LICENSES\.chromium\.html|modules|docs)$' -and $_.Extension -notmatch '\.(md|txt|log|pdb)$'
+        } | ForEach-Object {
+            Copy-Item -Path $_.FullName -Destination (Join-Path $installPath $_.Name) -Recurse -Force
         }
     }
 
-    Write-Host '`n[4/6] Creating Desktop Shortcut...' -ForegroundColor Cyan;
+    $coreSrc = Join-Path $sourceDir 'bin\ahbiyout_core.exe';
+    $coreDst = Join-Path $installPath 'bin\ahbiyout_core.exe';
+    if (Test-Path $coreSrc) {
+        Copy-Item -Path $coreSrc -Destination $coreDst -Force
+    }
+
+    Write-Host '[4/6] Creating Desktop shortcut...' -ForegroundColor Cyan;
+    $mainExe = Join-Path $installPath 'AhBi_OS_Install_Date.exe';
     try {
         $WshShell = New-Object -ComObject WScript.Shell;
         $DesktopPath = [System.Environment]::GetFolderPath('Desktop');
-        $Shortcut = $WshShell.CreateShortcut("""$DesktopPath\$appName.lnk""");
-        $Shortcut.TargetPath = """$mainExe""";
-        $Shortcut.WorkingDirectory = """$installPath""";
-        $Shortcut.Description = 'AhBi_OS_Install_Date';
+        $Shortcut = $WshShell.CreateShortcut((Join-Path $DesktopPath "$appName.lnk"));
+        $Shortcut.TargetPath = $mainExe;
+        $Shortcut.WorkingDirectory = $installPath;
+        $Shortcut.Description = $appName;
         $Shortcut.Save();
-        Write-Host '  [+] Desktop Link:' """$DesktopPath\$appName.lnk""" -ForegroundColor Green
-    } catch {
-        Write-Host '  [!] Shortcut Info:' $_.Exception.Message -ForegroundColor Yellow
-    }
+    } catch {}
 
-    Write-Host '`n[5/6] Registering in Windows Add/Remove Programs (Registry)...' -ForegroundColor Cyan;
-    try {
-        if (!(Test-Path -Path $registryPath)) {
-            New-Item -Path $registryPath -Force | Out-Null
+    Write-Host '[5/6] Registering Windows Add/Remove Programs entry...' -ForegroundColor Cyan;
+    if (!(Test-Path -Path $registryPath)) { New-Item -Path $registryPath -Force | Out-Null }
+    Set-ItemProperty -Path $registryPath -Name 'DisplayName' -Value $appName -Force
+    Set-ItemProperty -Path $registryPath -Name 'DisplayVersion' -Value $appVersion -Force
+    Set-ItemProperty -Path $registryPath -Name 'Publisher' -Value 'AhBiYout ((주)청운정보시스템 / cisnet.co.kr)' -Force
+    Set-ItemProperty -Path $registryPath -Name 'InstallLocation' -Value $installPath -Force
+    Set-ItemProperty -Path $registryPath -Name 'DisplayIcon' -Value $mainExe -Force
+
+    Write-Host '[6/6] Silently registering Windows Firewall rules (base + versioned)...' -ForegroundColor Cyan;
+    Get-NetFirewallRule -DisplayName 'AhBi_OS_Install_Date*' -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
+    if (Test-Path $mainExe) {
+        foreach ($rName in @($appName, "$appName v$appVersion")) {
+            & netsh.exe advfirewall firewall add rule name="$rName" dir=in action=allow program="$mainExe" enable=yes profile=any | Out-Null
+            & netsh.exe advfirewall firewall add rule name="$rName" dir=out action=allow program="$mainExe" enable=yes profile=any | Out-Null
         }
-        Set-ItemProperty -Path $registryPath -Name 'DisplayName' -Value $appName -Force
-        Set-ItemProperty -Path $registryPath -Name 'DisplayVersion' -Value '1.3.0' -Force
-        Set-ItemProperty -Path $registryPath -Name 'Publisher' -Value 'AhBiYout ((주)청운정보시스템 / cisnet.co.kr)' -Force
-        Set-ItemProperty -Path $registryPath -Name 'InstallLocation' -Value $installPath -Force
-        Write-Host '  [+] Registry Key configured successfully.' -ForegroundColor Green
-    } catch {
-        Write-Host '  [!] Registry Note:' $_.Exception.Message -ForegroundColor Yellow
     }
-
-    Write-Host '`n=======================================================================' -ForegroundColor Green;
-    Write-Host '             [SUCCESS] INSTALLATION COMPLETED SUCCESSFULLY' -ForegroundColor Green;
-    Write-Host '=======================================================================' -ForegroundColor Green;
-    Write-Host 'Target Location: ' $installPath -ForegroundColor White;
+    if (Test-Path $coreDst) {
+        foreach ($rName in @('AhBi_OS_Install_Date Core (ahbiyout_core)', "AhBi_OS_Install_Date Core (ahbiyout_core) v$appVersion")) {
+            & netsh.exe advfirewall firewall add rule name="$rName" dir=in action=allow program="$coreDst" enable=yes profile=any | Out-Null
+            & netsh.exe advfirewall firewall add rule name="$rName" dir=out action=allow program="$coreDst" enable=yes profile=any | Out-Null
+        }
+    }
+    Write-Host '[SUCCESS] Installation completed.' -ForegroundColor Green;
 }"
 
 echo.

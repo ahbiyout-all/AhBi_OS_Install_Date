@@ -56,7 +56,7 @@ export const GITHUB_REPO_CONFIG = {
 };
 
 // Current App Version (Synced with package.json SSoT)
-export const CURRENT_APP_VERSION = '1.3.0';
+export const CURRENT_APP_VERSION = '1.4.0';
 
 class GitHubUpdaterService {
   private cacheKey = 'ahbi_github_update_cache';
@@ -123,14 +123,19 @@ class GitHubUpdaterService {
     );
   }
 
-  public getInstallerDownloadUrl(releaseInfo: GitHubReleaseInfo | null): string {
-    if (!releaseInfo) return GITHUB_REPO_CONFIG.releasesUrl;
+  public getInstallerAsset(releaseInfo: GitHubReleaseInfo | null): GitHubAsset | null {
+    if (!releaseInfo) return null;
     const assets = Array.isArray(releaseInfo.assets) ? releaseInfo.assets : [];
-    const setupAsset =
+    return (
       assets.find(a => /setup.*\.exe$/i.test(a.name) && !/lite/i.test(a.name)) ||
       assets.find(a => /setup.*\.exe$/i.test(a.name)) ||
-      assets.find(a => /\.exe$/i.test(a.name));
-    return setupAsset?.browser_download_url || releaseInfo.html_url || GITHUB_REPO_CONFIG.releasesUrl;
+      null
+    );
+  }
+
+  public getInstallerDownloadUrl(releaseInfo: GitHubReleaseInfo | null): string {
+    const setupAsset = this.getInstallerAsset(releaseInfo);
+    return setupAsset?.browser_download_url || releaseInfo?.html_url || GITHUB_REPO_CONFIG.releasesUrl;
   }
 
   public getPortableDownloadUrl(releaseInfo: GitHubReleaseInfo | null): string {
@@ -138,20 +143,37 @@ class GitHubUpdaterService {
     return portableAsset?.browser_download_url || releaseInfo?.html_url || GITHUB_REPO_CONFIG.releasesUrl;
   }
 
+  public getSelfUpdateTarget(
+    releaseInfo: GitHubReleaseInfo | null,
+    runtimeEnv?: { runtime: 'electron' | 'tauri' | 'web'; isPackaged: boolean; isPortable: boolean } | null
+  ): { asset: GitHubAsset | null; updateMode: 'installer' | 'portable' } {
+    if (runtimeEnv?.runtime === 'tauri') {
+      return { asset: this.getPortableAsset(releaseInfo, true), updateMode: 'portable' };
+    }
+    if (runtimeEnv?.runtime === 'electron' && runtimeEnv.isPackaged && !runtimeEnv.isPortable) {
+      const setupAsset = this.getInstallerAsset(releaseInfo);
+      if (setupAsset) {
+        return { asset: setupAsset, updateMode: 'installer' };
+      }
+    }
+    return { asset: this.getPortableAsset(releaseInfo, false), updateMode: 'portable' };
+  }
+
   public async executePortableSelfUpdate(
     releaseInfo: GitHubReleaseInfo | null,
-    onProgress?: (progress: PortableUpdateProgress) => void
+    onProgress?: (progress: PortableUpdateProgress) => void,
+    runtimeEnv?: { runtime: 'electron' | 'tauri' | 'web'; isPackaged: boolean; isPortable: boolean } | null
   ): Promise<{ success: boolean; code?: string; targetPath?: string; message?: string; error?: string }> {
-    const asset = this.getPortableAsset(releaseInfo);
+    const { asset, updateMode } = this.getSelfUpdateTarget(releaseInfo, runtimeEnv);
     if (!asset?.browser_download_url) {
       return {
         success: false,
         code: 'ASSET_NOT_FOUND',
-        error: '릴리즈에서 교체 가능한 포터블(.exe) 자산을 찾지 못했습니다.',
+        error: '릴리즈에서 교체 가능한 업데이트(.exe) 자산을 찾지 못했습니다.',
       };
     }
 
-    return await systemApi.performPortableSelfUpdate(asset.browser_download_url, asset.size, onProgress);
+    return await systemApi.performPortableSelfUpdate(asset.browser_download_url, asset.size, onProgress, updateMode);
   }
 
   public async checkForUpdates(force = false): Promise<UpdateCheckResult> {

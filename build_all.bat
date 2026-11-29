@@ -46,44 +46,25 @@ goto PIPELINE_ERROR_EXIT
 :STEP2_OK
 echo [OK] Step 2 succeeded.
 
-:: STEP 3: Standalone Executable (AhBi_OS_Install_Date.exe)
+:: STEP 3: Windows Inno Setup Installer & Portable Packaging
 echo.
 echo =======================================================================
-echo [*] [STEP 3/4] Invoking Standalone Binary Pipeline (npm run build:allinone)...
-echo =======================================================================
-call npm run build:allinone
-if exist "release\modules\allinone\AhBi_OS_Install_Date.exe" (
-    move /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "release\modules\AhBi_OS_Install_Date.exe" >nul
-    copy /Y "release\modules\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
-    rd /S /Q "release\modules\allinone" >nul 2>&1
-)
-if %ERRORLEVEL% EQU 0 goto STEP3_OK
-
-echo [ERROR] Step 3 (Standalone Binary) failed. Aborting pipeline.
-goto PIPELINE_ERROR_EXIT
-
-:STEP3_OK
-echo [OK] Step 3 succeeded.
-
-:: STEP 4: Windows Installer Setup Packaging
-echo.
-echo =======================================================================
-echo [*] [STEP 4/4] Invoking Installer Packaging Pipeline (build_installer.bat)...
+echo [*] [STEP 3/4] Invoking Inno Setup & Portable Packaging (build_installer.bat)...
 echo =======================================================================
 call build_installer.bat
 if %ERRORLEVEL% EQU 0 goto STEP4_OK
-echo [ERROR] Step 4 (Installer Setup Packaging) failed. Aborting pipeline.
+echo [ERROR] Step 3 (Installer Setup Packaging) failed. Aborting pipeline.
 goto PIPELINE_ERROR_EXIT
 
 :STEP4_OK
-echo [OK] Step 4 succeeded.
+echo [OK] Step 3 succeeded.
 
-:: STEP 5 (OPTIONAL): Lightweight Tauri WebView2 Single-EXE (~4-6 MB)
+:: STEP 4 (OPTIONAL): Lightweight Tauri WebView2 Single-EXE (~4-6 MB)
 where cargo >nul 2>&1
 if %ERRORLEVEL% EQU 0 (
     echo.
     echo =======================================================================
-    echo [*] [STEP 5/5] Invoking Lightweight Lite Pipeline (build_lite.bat)...
+    echo [*] [STEP 4/4] Invoking Lightweight Lite Pipeline (build_lite.bat)...
     echo =======================================================================
     call build_lite.bat
 ) else (
@@ -97,7 +78,6 @@ echo    [SUCCESS] ALL MULTI-PART PIPELINES EXECUTED SUCCESSFULLY!
 echo =======================================================================
 
 if not exist "release\installer" mkdir "release\installer"
-if not exist "release\modules" mkdir "release\modules"
 if not exist "release\bin" mkdir "release\bin"
 if not exist "release\web" mkdir "release\web"
 if not exist "release\lite" mkdir "release\lite"
@@ -108,18 +88,16 @@ for %%F in (release\*.exe) do (
     del /F /Q "%%F" >nul 2>&1
 )
 
-echo [*] Strict Single-File Architecture (Zero Duplicates in release\):
+echo [*] Clean Release Architecture (Zero Duplicates or Unwanted Docs):
 echo.
 echo     release\
-echo     ├── installer\ (Windows Setup and Portable Installers)
+echo     ├── installer\ (Inno Setup Multi-File Installer and Portable)
 if exist "release\installer" for %%I in (release\installer\*.exe) do echo     │   ├── %%~nxI
 echo     ├── lite\      (Lightweight Tauri WebView2 Single EXE ~4-6 MB)
 if exist "release\lite" for %%L in (release\lite\*.exe) do echo     │   ├── %%~nxL
-echo     ├── modules\ (Standalone Executable - Single Canonical Binary)
-if exist "release\modules\AhBi_OS_Install_Date.exe" echo     │   └── AhBi_OS_Install_Date.exe
-echo     ├── bin\ (Native C++ Sidecar Engine - Single Canonical Binary)
+echo     ├── bin\       (Native C++ Sidecar Engine - Single Canonical Binary)
 if exist "release\bin\ahbiyout_core.exe" echo     │   └── ahbiyout_core.exe
-echo     └── web\ (Production Frontend Bundle Assets)
+echo     └── web\       (Production Frontend Bundle Assets)
 if exist "release\web\index.html" echo         └── index.html + assets\
 echo =======================================================================
 echo.

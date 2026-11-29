@@ -27,9 +27,9 @@ goto RELEASE_ERROR_PAUSE
 
 :NODE_RELEASE_OK
 
-for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.3.0'); } } catch(e) { console.log('v1.3.0'); }"') do set "PATCH_VERSION=%%V"
+for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.4.0'); } } catch(e) { console.log('v1.4.0'); }"') do set "PATCH_VERSION=%%V"
 
-if not defined PATCH_VERSION set "PATCH_VERSION=v1.3.0"
+if not defined PATCH_VERSION set "PATCH_VERSION=v1.4.0"
 
 set "CLEAN_VERSION=!PATCH_VERSION!"
 if "!CLEAN_VERSION:~0,1!"=="v" set "CLEAN_VERSION=!CLEAN_VERSION:~1!"
@@ -94,69 +94,23 @@ goto RELEASE_ERROR_PAUSE
 
 :VITE_RELEASE_OK
 
-:: 4. PREPARE STANDALONE EXECUTABLE & NATIVE SIDECAR
+:: 4. PREPARE NATIVE SIDECAR & CLEAN UNPACKED INSTALLER
 echo.
-echo [*] Preparing standalone executable in root modules\ and bin\...
-if not exist "modules" mkdir "modules"
+echo [*] Preparing native sidecar in bin\ and building Inno Setup + Portable packages...
 if not exist "bin" mkdir "bin"
-
 if exist "ahbiyout_core.exe" copy /Y "ahbiyout_core.exe" "bin\ahbiyout_core.exe" >nul
 
-echo.
-echo [*] Compiling standalone AhBi_OS_Install_Date.exe...
 set "BUILD_CALLER=MASTER"
-call npm run build:allinone
+call build_installer.bat
 set "BUILD_CALLER="
-if exist "release\modules\allinone\AhBi_OS_Install_Date.exe" (
-    if not exist "release\modules" mkdir "release\modules"
-    move /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "release\modules\AhBi_OS_Install_Date.exe" >nul
-    copy /Y "release\modules\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
-    rd /S /Q "release\modules\allinone" >nul 2>&1
-)
-if exist "release\modules\AhBi_OS_Install_Date.exe" goto TAURI_RELEASE_OK
+if %ERRORLEVEL% NEQ 0 goto RELEASE_ERROR_PAUSE
 
-echo [WARNING] Standalone build artifact not found in release\modules\. Continuing to installer packaging...
-
-:TAURI_RELEASE_OK
-
-:: 5. ELECTRON INSTALLER / STANDALONE PACKAGING
-echo.
-echo [*] Packaging installer and standalone artifacts with electron-builder...
-call npm run electron:build
-if %ERRORLEVEL% NEQ 0 echo [WARNING] electron-builder returned non-zero exit code. Checking available outputs...
-
-:: 6. STRICT SINGLE-FILE PLACEMENT
-echo.
-echo [*] Placing unique artifacts into dedicated subfolders (release\)...
 if not exist "release\installer" mkdir "release\installer"
-if not exist "release\modules" mkdir "release\modules"
 if not exist "release\bin" mkdir "release\bin"
 if not exist "release\web" mkdir "release\web"
 
-if exist "release\AhBi_OS_Install_Date-Setup.exe" (
-    move /Y "release\AhBi_OS_Install_Date-Setup.exe" "release\installer\AhBi_OS_Install_Date-Setup-!PATCH_VERSION!.exe" >nul
-) else if exist "release\AhBi_OS_Install_Date-Setup-!CLEAN_VERSION!.exe" (
-    move /Y "release\AhBi_OS_Install_Date-Setup-!CLEAN_VERSION!.exe" "release\installer\AhBi_OS_Install_Date-Setup-!PATCH_VERSION!.exe" >nul
-)
-if exist "release\installer\AhBi_OS_Install_Date-Setup.exe" del /F /Q "release\installer\AhBi_OS_Install_Date-Setup.exe" >nul 2>&1
-
-if exist "release\AhBi_OS_Install_Date-Portable.exe" (
-    move /Y "release\AhBi_OS_Install_Date-Portable.exe" "release\installer\AhBi_OS_Install_Date-Portable-!PATCH_VERSION!.exe" >nul
-) else if exist "release\AhBi_OS_Install_Date-Portable-!CLEAN_VERSION!.exe" (
-    move /Y "release\AhBi_OS_Install_Date-Portable-!CLEAN_VERSION!.exe" "release\installer\AhBi_OS_Install_Date-Portable-!PATCH_VERSION!.exe" >nul
-)
-if exist "release\installer\AhBi_OS_Install_Date-Portable.exe" del /F /Q "release\installer\AhBi_OS_Install_Date-Portable.exe" >nul 2>&1
-if exist "release\installer\AhBi_OS_Install_Date.exe" del /F /Q "release\installer\AhBi_OS_Install_Date.exe" >nul 2>&1
-if exist "release\installer\AhBi_OS_Install_Date-!PATCH_VERSION!.exe" del /F /Q "release\installer\AhBi_OS_Install_Date-!PATCH_VERSION!.exe" >nul 2>&1
-
-if not exist "release\modules\AhBi_OS_Install_Date.exe" (
-    if exist "modules\AhBi_OS_Install_Date.exe" copy /Y "modules\AhBi_OS_Install_Date.exe" "release\modules\AhBi_OS_Install_Date.exe" >nul
-    if exist "release\AhBi_OS_Install_Date.exe" move /Y "release\AhBi_OS_Install_Date.exe" "release\modules\AhBi_OS_Install_Date.exe" >nul
-)
-
 if not exist "release\bin\ahbiyout_core.exe" (
     if exist "bin\ahbiyout_core.exe" copy /Y "bin\ahbiyout_core.exe" "release\bin\ahbiyout_core.exe" >nul
-    if exist "release\ahbiyout_core.exe" move /Y "release\ahbiyout_core.exe" "release\bin\ahbiyout_core.exe" >nul
 )
 
 if exist "dist" xcopy /E /I /Y "dist" "release\web" >nul 2>&1
@@ -174,7 +128,6 @@ for %%F in (release\*.exe) do (
     del /F /Q "%%F" >nul 2>&1
 )
 if exist "release\win-unpacked" rd /S /Q "release\win-unpacked" >nul 2>&1
-if exist "release\modules\allinone" rd /S /Q "release\modules\allinone" >nul 2>&1
 
 echo.
 echo =======================================================================
@@ -182,9 +135,8 @@ echo         [ARTIFACTS IN DEDICATED SUBFOLDERS: %CD%\release\]
 echo =======================================================================
 echo [*] Organized Directory Architecture:
 echo     release\
-echo     ├── installer\ (AhBi_OS_Install_Date Setup and Portable Installers)
+echo     ├── installer\ (AhBi_OS_Install_Date Inno Setup and Portable)
 echo     ├── lite\      (AhBi_OS_Install_Date-Lite Single EXE ~4-6 MB)
-echo     ├── modules\   (AhBi_OS_Install_Date.exe Standalone Binary)
 echo     ├── bin\       (Native C++ Core and Dependencies)
 echo     └── web\       (Production Frontend Bundle Assets)
 echo =======================================================================

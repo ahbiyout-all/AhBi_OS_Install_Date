@@ -22,7 +22,7 @@ declare global {
       getNativeDiskInfo: () => Promise<{ success: boolean; data?: any; error?: string }>;
       runCmd: (cmd: string) => Promise<{ success: boolean; output?: string; error?: string }>;
       getRuntimeEnv?: () => Promise<{ runtime: string; isPackaged: boolean; isPortable: boolean; exePath: string | null }>;
-      performPortableSelfUpdate?: (payload: { downloadUrl: string; expectedSize?: number }) => Promise<{ success: boolean; code?: string; targetPath?: string; message?: string; error?: string }>;
+      performPortableSelfUpdate?: (payload: { downloadUrl: string; expectedSize?: number; updateMode?: 'installer' | 'portable' }) => Promise<{ success: boolean; code?: string; targetPath?: string; message?: string; error?: string }>;
       onPortableUpdateProgress?: (callback: (data: { stage: string; percent: number; downloadedBytes?: number; totalBytes?: number; targetPath?: string }) => void) => () => void;
       platform: string;
     };

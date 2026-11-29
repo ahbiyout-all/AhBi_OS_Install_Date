@@ -605,6 +605,9 @@ ipcMain.handle('perform-portable-self-update', async (event, payload) => {
 
   const downloadUrl = payload?.downloadUrl;
   const expectedSize = Number(payload?.expectedSize || 0);
+  const updateMode = payload?.updateMode === 'installer' || (!process.env.PORTABLE_EXECUTABLE_FILE && /setup/i.test(String(downloadUrl)))
+    ? 'installer'
+    : 'portable';
 
   if (!downloadUrl || !isTrustedGitHubUrl(downloadUrl)) {
     return {
@@ -619,13 +622,13 @@ ipcMain.handle('perform-portable-self-update', async (event, payload) => {
     return {
       success: false,
       code: 'NOT_PACKAGED',
-      error: '개발 모드에서는 셀프 교체를 실행할 수 없습니다. 패키징된 포터블(.exe) 파일에서 실행하거나 수동 다운로드를 이용해 주세요.'
+      error: '개발 모드에서는 셀프 업데이트를 실행할 수 없습니다. 설치된 앱 또는 포터블(.exe) 파일에서 실행하거나 수동 다운로드를 이용해 주세요.'
     };
   }
 
   const tempDir = getTempPath();
   const stagingPath = path.join(tempDir, `AhBi_OS_Install_Date_update_${process.pid}_${Date.now()}.exe`);
-  const scriptPath = path.join(tempDir, `AhBi_SelfReplace_${process.pid}_${Date.now()}.ps1`);
+  const scriptPath = path.join(tempDir, `AhBi_SelfUpdate_${process.pid}_${Date.now()}.ps1`);
 
   try {
     sendProgress({ stage: 'downloading', percent: 0, downloadedBytes: 0, totalBytes: expectedSize });
@@ -656,7 +659,29 @@ ipcMain.handle('perform-portable-self-update', async (event, payload) => {
     sendProgress({ stage: 'replacing', percent: 100, targetPath: targetExe });
 
     const escapePs = (str) => String(str).replace(/'/g, "''");
-    const psScript = `
+    const psScript = updateMode === 'installer'
+      ? `
+$targetPid = ${process.pid}
+$targetExe = '${escapePs(targetExe)}'
+$stagingExe = '${escapePs(stagingPath)}'
+$installDir = Split-Path -Parent $targetExe
+$selfScript = $MyInvocation.MyCommand.Path
+
+for ($i = 0; $i -lt 120; $i++) {
+  $proc = Get-Process -Id $targetPid -ErrorAction SilentlyContinue
+  if (-not $proc) { break }
+  Start-Sleep -Milliseconds 250
+}
+Start-Sleep -Milliseconds 400
+
+$proc = Start-Process -FilePath $stagingExe -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=\`"$installDir\`"") -PassThru -Wait
+Remove-Item -LiteralPath $stagingExe -Force -ErrorAction SilentlyContinue
+if (Test-Path -LiteralPath $targetExe) {
+  Start-Process -FilePath $targetExe -WorkingDirectory $installDir
+}
+Remove-Item -LiteralPath $selfScript -Force -ErrorAction SilentlyContinue
+`.trim()
+      : `
 $targetPid = ${process.pid}
 $targetExe = '${escapePs(targetExe)}'
 $stagingExe = '${escapePs(stagingPath)}'
@@ -722,7 +747,9 @@ Remove-Item -LiteralPath $selfScript -Force -ErrorAction SilentlyContinue
     return {
       success: true,
       targetPath: targetExe,
-      message: '포터블 파일 교체를 위해 앱을 종료하고 새 버전을 실행합니다.'
+      message: updateMode === 'installer'
+        ? '무인 인스톨러를 통한 셀프 업데이트를 위해 앱을 종료하고 새 버전을 설치합니다.'
+        : '포터블 파일 교체를 위해 앱을 종료하고 새 버전을 실행합니다.'
     };
   } catch (err) {
     try { if (fs.existsSync(stagingPath)) fs.unlinkSync(stagingPath); } catch (e) {}
@@ -730,7 +757,7 @@ Remove-Item -LiteralPath $selfScript -Force -ErrorAction SilentlyContinue
     return {
       success: false,
       code: 'UPDATE_FAILED',
-      error: err?.message || '포터블 자동 업데이트 중 오류가 발생했습니다.'
+      error: err?.message || '자동 업데이트 중 오류가 발생했습니다.'
     };
   }
 });

@@ -1,0 +1,35 @@
+﻿=======================================================================
+AhBi_OS_Install_Date End-User License Agreement (English)
+=======================================================================
+
+Copyright (c) 1998-2026 AhBiYout (Cheongwoon Info System / cisnet.co.kr).
+All Rights Reserved.
+
+1. License Grant
+AhBi_OS_Install_Date is a Windows system administration utility designed to
+precisely query, modify, and immediately verify OS installation date and time
+values (InstallDate / InstallTime) under:
+HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion.
+Individuals and organizations may install and use this software free of charge.
+
+2. Administrator Privileges & Responsibility
+- This application requires elevated Windows Administrator privileges to modify
+  HKLM system registry keys.
+- You assume full responsibility for registry adjustments performed with this tool.
+- During installation, Windows Firewall allow rules (both base and versioned
+  application names, including the native C++ sidecar core) are silently
+  registered for reliable operation and update checks.
+
+3. Restrictions
+- Reverse engineering, unauthorized tampering, or commercial redistribution
+  without written permission from the author is prohibited.
+- The author is not liable for damages caused by binaries obtained from
+  unofficial sources outside the official GitHub repository or blog.
+
+4. Official Channels
+- Developer / Copyright: AhBiYout
+- Company: Cheongwoon Info System (https://www.cisnet.co.kr)
+- GitHub Repository: https://github.com/AhBiYout-all/AhBi_OS_Install_Date
+- Official Blog: https://ahbiyoutvibe.blogspot.com/
+
+Click "I accept the agreement" to continue installing AhBi_OS_Install_Date.

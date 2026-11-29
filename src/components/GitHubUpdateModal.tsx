@@ -59,7 +59,8 @@ export const GitHubUpdateModal: React.FC<GitHubUpdateModalProps> = ({
 
   const latestVersion = releaseInfo.tag_name.replace(/^v/i, '');
   const isLiteRuntime = runtimeEnv?.runtime === 'tauri';
-  const portableAsset = gitHubUpdaterService.getPortableAsset(releaseInfo, isLiteRuntime);
+  const isInstalledRuntime = runtimeEnv?.runtime === 'electron' && runtimeEnv.isPackaged && !runtimeEnv.isPortable;
+  const { asset: portableAsset, updateMode } = gitHubUpdaterService.getSelfUpdateTarget(releaseInfo, runtimeEnv);
   const manualDownloadUrl = portableAsset?.browser_download_url || releaseInfo.html_url || GITHUB_REPO_CONFIG.releasesUrl;
   const releasePageUrl = releaseInfo.html_url || GITHUB_REPO_CONFIG.releasesUrl;
   const sizeMb = portableAsset ? (portableAsset.size / (1024 * 1024)).toFixed(1) : null;
@@ -77,16 +78,24 @@ export const GitHubUpdateModal: React.FC<GitHubUpdateModalProps> = ({
     setUpdateStatusMsg(null);
     setProgress({ stage: 'downloading', percent: 0 });
 
-    const res = await gitHubUpdaterService.executePortableSelfUpdate(releaseInfo, (p) => {
-      setProgress(p);
-    });
+    const res = await gitHubUpdaterService.executePortableSelfUpdate(
+      releaseInfo,
+      (p) => {
+        setProgress(p);
+      },
+      runtimeEnv
+    );
 
     if (res.success) {
       setProgress({ stage: 'replacing', percent: 100, targetPath: res.targetPath });
       setUpdateStatusMsg(
-        lang === 'KO'
-          ? '새 포터블 파일 검증 완료! 현재 파일을 셀프 교체하고 자동으로 다시 실행합니다...'
-          : 'New portable binary verified! Self-replacing executable and relaunching...'
+        updateMode === 'installer'
+          ? lang === 'KO'
+            ? '새 설치 파일 검증 완료! 무인 설치 업그레이드를 실행하고 앱을 자동으로 다시 시작합니다...'
+            : 'Installer verified! Running silent self-upgrade and relaunching...'
+          : lang === 'KO'
+            ? '새 실행 파일 검증 완료! 현재 파일을 셀프 교체하고 자동으로 다시 실행합니다...'
+            : 'New binary verified! Self-replacing executable and relaunching...'
       );
     } else {
       setIsUpdating(false);
@@ -99,9 +108,15 @@ export const GitHubUpdateModal: React.FC<GitHubUpdateModalProps> = ({
       return lang === 'KO' ? '2단계: 실행 파일(PE) 무결성 검증 중...' : 'Step 2: Verifying PE binary integrity...';
     }
     if (stage === 'replacing') {
-      return lang === 'KO' ? '3단계: 포터블 파일 셀프 교체 및 재실행 중...' : 'Step 3: Self-replacing portable & relaunching...';
+      return updateMode === 'installer'
+        ? lang === 'KO'
+          ? '3단계: 무인 인스톨러 업그레이드 및 재실행 중...'
+          : 'Step 3: Running silent installer upgrade & relaunching...'
+        : lang === 'KO'
+          ? '3단계: 실행 파일 셀프 교체 및 재실행 중...'
+          : 'Step 3: Self-replacing executable & relaunching...';
     }
-    return lang === 'KO' ? '1단계: 새 포터블 실행 파일 다운로드 중...' : 'Step 1: Downloading new portable executable...';
+    return lang === 'KO' ? '1단계: 새 버전 실행 파일 다운로드 중...' : 'Step 1: Downloading new release executable...';
   };
 
   return (
@@ -163,7 +178,17 @@ export const GitHubUpdateModal: React.FC<GitHubUpdateModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <span className="text-indigo-300 font-bold flex items-center gap-1.5">
                 <HardDrive className="w-3.5 h-3.5" />
-                {lang === 'KO' ? '포터블 셀프 교체 대상' : 'Portable Self-Replace Target'}
+                {isInstalledRuntime
+                  ? lang === 'KO'
+                    ? '설치형 셀프 업데이트 대상'
+                    : 'Installed Self-Update Target'
+                  : isLiteRuntime
+                    ? lang === 'KO'
+                      ? '초경량(Lite) 셀프 교체 대상'
+                      : 'Lite Self-Replace Target'
+                    : lang === 'KO'
+                      ? '포터블 셀프 교체 대상'
+                      : 'Portable Self-Replace Target'}
               </span>
               <span className="font-mono text-[10px] text-emerald-300">
                 {portableAsset ? `${portableAsset.name}${sizeMb ? ` (${sizeMb} MB)` : ''}` : 'Release Asset'}
@@ -314,11 +339,15 @@ export const GitHubUpdateModal: React.FC<GitHubUpdateModalProps> = ({
               <span>
                 {isUpdating
                   ? lang === 'KO'
-                    ? '포터블 셀프 교체 진행 중...'
-                    : 'Updating Portable...'
-                  : lang === 'KO'
-                  ? `확인 및 포터블 자동 교체${sizeMb ? ` (${sizeMb} MB)` : ''}`
-                  : `Update & Self-Replace Portable${sizeMb ? ` (${sizeMb} MB)` : ''}`}
+                    ? '셀프 업데이트 진행 중...'
+                    : 'Updating...'
+                  : updateMode === 'installer'
+                    ? lang === 'KO'
+                      ? `확인 및 설치형 자동 업데이트${sizeMb ? ` (${sizeMb} MB)` : ''}`
+                      : `Confirm & Auto-Upgrade${sizeMb ? ` (${sizeMb} MB)` : ''}`
+                    : lang === 'KO'
+                      ? `확인 및 셀프 자동 교체${sizeMb ? ` (${sizeMb} MB)` : ''}`
+                      : `Confirm & Self-Replace${sizeMb ? ` (${sizeMb} MB)` : ''}`}
               </span>
             </button>
           ) : (

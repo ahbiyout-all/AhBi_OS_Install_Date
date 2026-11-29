@@ -8,7 +8,7 @@
 ## 1. [작성 모드 (서식 있는 텍스트)]
 
 ### 📌 제목
-`[Windows 유틸리티] AhBi_OS_Install_Date v1.3.0 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구`
+`[Windows 유틸리티] AhBi_OS_Install_Date v1.4.0 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구`
 
 ---
 
@@ -21,14 +21,17 @@
 - **쓰기 후 즉시 무결성 검증**: 레지스트리 저장 직후 실제 값을 다시 읽어 요청한 일시(±2초 허용)와 일치하는지 자동 대조하여 `VERIFIED` 또는 불일치 경고 상태를 즉시 표시합니다.
 - **2038년 이후 날짜 완벽 지원**: 무부호 32비트(`uint32`) 변환 처리를 적용하여 2038년 이후 연도 설정에서도 오버플로우 없이 정확하게 동작합니다.
 - **편의 기능 & 다국어/테마**: 날짜·시간 프리셋(1개월/3개월/6개월/1년 전, 현재 시간, 주요 시각), 한국어/영어 전환, 4가지 UI 테마(Midnight Obsidian, Cyber Emerald, Neon Cyberpunk, Frost Ice)를 제공합니다.
-- **GitHub Releases 실시간 자동 업데이트 & 포터블 셀프 교체**: 앱 실행 시 최신 릴리즈를 자동 확인해 알림 팝업을 띄우며, 사용자가 확인하면 최신 포터블 실행 파일을 내려받아 무결성(PE 헤더) 검증 후 실행 중인 포터블 파일을 **셀프 교체 및 자동 재실행**합니다.
+- **클린 폴더 풀림 인스톨러 & 무인 설치·방화벽 자동 등록**: 전용 Inno Setup 6 설치 프로그램이 실행 중 앱 강제 종료 → 기존 버전 제거 → 한/영 라이선스 → 불필요 문서·중복 파일 없는 개별 파일 설치 → 프로그램 추가/제거 정식 등록 → 방화벽 규칙(기본 이름 + 버전명 동시 등록)을 자동 구성하며 `/VERYSILENT` 무인 설치도 지원합니다.
+- **GitHub Releases 실시간 자동 업데이트 & 전 에디션 셀프 업데이트**: 앱 실행 시 최신 릴리즈를 자동 확인해 알림 팝업을 띄우며, 사용자가 확인하면 설치형(`Setup` 무인 업그레이드)·포터블(`Portable`)·라이트(`Lite`) 모두 무결성(PE 헤더) 검증 후 자동 업데이트 및 재실행을 수행합니다.
 
 ---
 
 ### 🔄 업데이트
-- **최신 버전**: `v1.3.0` (배포일: 2026년 11월 29일)
+- **최신 버전**: `v1.4.0` (배포일: 2026년 11월 29일)
 - **이번 버전 주요 개선**:
-  - Windows 기본 Edge WebView2와 Rust/Tauri v2 기반으로 용량을 대폭 줄인 **초경량 단일 실행 버전(`AhBi_OS_Install_Date-Lite-v1.3.0.exe`, 약 4~6 MB)** 을 추가 생성해 설치형(`Setup`)·포터블(`Portable`)과 함께 GitHub Releases에 배포하며, 라이트 버전 전용 자동 셀프 업데이트 매칭을 지원합니다.
+  - 고유 AppID(`{8F4A2C9E-3B17-4D6A-9E52-1C7B8A4F3012}`) 기반 전용 Inno Setup 6 인스톨러를 구축해 문서·중복 포터블 파일 없는 클린 폴더 풀림(Unpacked Multi-File) 설치를 구현했습니다.
+  - 기존 실행 앱 강제 종료 → 이전 버전 제거 → 한/영 라이선스 → 설치 → 바탕화면 바로가기 체크 → 앱 실행 순서 및 Windows 프로그램 추가/제거 공식 등록, `/VERYSILENT` 무인 설치 옵션을 지원합니다.
+  - 설치 마무리 단계에서 앱 본체와 C++ 사이드카(`ahbiyout_core.exe`)의 방화벽 규칙을 기본 이름과 버전 포함 이름으로 동시에 조용히 등록하며, 설치형(`Setup`)까지 포함한 사용자 확인 후 셀프 업데이트를 지원합니다.
 
 ---
 
@@ -45,16 +48,16 @@
 - **공식 GitHub Releases (Windows 설치 파일)**:  
   👉 [https://github.com/AhBiYout-all/AhBi_OS_Install_Date/releases/latest](https://github.com/AhBiYout-all/AhBi_OS_Install_Date/releases/latest)
 - **제공 파일**:
-  - `AhBi_OS_Install_Date-Lite-v1.3.0.exe` (**초경량 단일 실행 버전**, 약 4~6 MB · Windows 10/11 권장)
-  - `AhBi_OS_Install_Date-Setup-v1.3.0.exe` (설치형 인스톨러 · Chromium 내장)
-  - `AhBi_OS_Install_Date-Portable-v1.3.0.exe` (포터블 · Chromium 내장)
+  - `AhBi_OS_Install_Date-Lite-v1.4.0.exe` (**초경량 단일 실행 버전**, 약 4~6 MB · Windows 10/11 권장)
+  - `AhBi_OS_Install_Date-Setup-v1.4.0.exe` (Inno Setup 6 폴더 풀림 설치형 인스톨러 · 방화벽 규칙 자동 등록 · `/VERYSILENT` 무인 설치 지원)
+  - `AhBi_OS_Install_Date-Portable-v1.4.0.exe` (포터블 · Chromium 내장)
 - **권장 실행 방법**: 레지스트리 `HKLM` 경로 수정을 위해 설치 및 실행 시 **관리자 권한**으로 실행해 주세요.
 
 ---
 
 ### ℹ 버전정보
 - **프로그램명**: `AhBi_OS_Install_Date`
-- **현재 버전**: **v1.3.0**
+- **현재 버전**: **v1.4.0**
 - **배포일**: 2026년 11월 29일
 - **지원 플랫폼**: Windows PC (x64) 전용 *(Android APK / iOS 미지원)*
 - **저작권**: © 1998-2026 AhBiYout. All Rights Reserved.
@@ -80,6 +83,7 @@
 ---
 
 ### 📜 전체 업데이트 (기능 개선 기록)
+- **v1.4.0**: 고유 AppID 전용 Inno Setup 6 폴더 풀림 설치 전환, 문서·중복 포터블 파일 완전 제거, 무인 설치(`/VERYSILENT`), 방화벽 규칙(기본명·버전명) 동시 자동 등록 및 설치형(`Setup`) 포함 전 에디션 셀프 업데이트 지원
 - **v1.3.0**: Windows WebView2·Tauri 기반 **초경량 라이트 단일 실행 버전(`AhBi_OS_Install_Date-Lite`)** 추가 생성, 릴리즈 동시 배포 및 라이트 전용 자동 업데이트 매칭 지원
 - **v1.2.3**: 한 화면 수용을 위한 세로 간격 압축, 프리뷰·프리셋 2열 배치, 3열 푸터 정렬 및 `Frost Ice` 라이트 테마 대비 보완
 - **v1.2.2**: Windows MSVC C++ 사이드카·리소스 컴파일 오류 수정, 타이머 조회 데드락 해소, Electron-Builder Windows 캐시 안정화 및 GitHub Actions Node 24 전환
@@ -115,7 +119,7 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
 
 ### 📌 제목 (Blogger 제목 입력란)
 ```text
-[Windows 유틸리티] AhBi_OS_Install_Date v1.3.0 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구
+[Windows 유틸리티] AhBi_OS_Install_Date v1.4.0 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구
 ```
 
 ### 🧩 본문 HTML (Blogger HTML 편집기 붙여넣기용)
@@ -139,8 +143,8 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
         <li><strong>레지스트리 동시 정밀 수정</strong>: <code>InstallDate</code>(REG_DWORD)와 <code>InstallTime</code>(REG_QWORD) 동시 갱신</li>
         <li><strong>쓰기 직후 즉시 무결성 검증</strong>: 저장 후 레지스트리를 재조회해 요청 시각과 ±2초 이내 일치 여부 자동 검증</li>
         <li><strong>2038년 이후 날짜 지원</strong>: 무부호 32비트(<code>uint32</code>) 변환을 통한 오버플로우 방지</li>
-        <li><strong>편의 프리셋 &amp; 다국어/테마</strong>: 날짜·시간 프리셋, 한국어/영어 전환, 4종 UI 테마 지원</li>
-        <li><strong>실시간 자동 업데이트 &amp; 포터블 셀프 교체</strong>: 최신 릴리즈 감지 팝업에서 업데이트 확인 시 포터블 파일을 검증 후 자동 셀프 교체·재실행</li>
+        <li><strong>클린 폴더 풀림 설치 &amp; 무인 설치·방화벽 자동 등록</strong>: 전용 Inno Setup 6 인스톨러가 불필요 파일 없이 설치하고 방화벽 규칙(기본명+버전명)을 조용히 등록</li>
+        <li><strong>실시간 자동 업데이트 &amp; 전 에디션 셀프 업데이트</strong>: 최신 릴리즈 감지 팝업에서 사용자 확인 시 설치형(Setup 무인 업그레이드)·포터블·라이트 모두 자동 업데이트 및 재실행</li>
       </ul>
     </div>
   </section>
@@ -151,9 +155,11 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
       2. 최신 업데이트 안내
     </h2>
     <div style="background-color: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 16px;">
-      <p style="margin: 0 0 8px 0;"><strong>최신 버전:</strong> <code>v1.3.0</code> (2026년 11월 29일 배포)</p>
+      <p style="margin: 0 0 8px 0;"><strong>최신 버전:</strong> <code>v1.4.0</code> (2026년 11월 29일 배포)</p>
       <ul style="margin: 0; padding-left: 20px;">
-        <li>Windows WebView2 기반 <strong>초경량 단일 실행 버전(<code>AhBi_OS_Install_Date-Lite-v1.3.0.exe</code>, 약 4~6 MB)</strong> 추가 생성 및 GitHub Releases 자동 배포·라이트 전용 셀프 업데이트 지원</li>
+        <li>고유 AppID 전용 <strong>Inno Setup 6 폴더 풀림(Unpacked Multi-File) 인스톨러</strong> 적용 및 불필요한 문서·중복 포터블 파일 완전 제거</li>
+        <li>기존 실행 앱 종료 → 이전 버전 삭제 → 한/영 라이선스 → 설치 → 바탕화면 바로가기 체크 → 앱 실행 순서, 프로그램 추가/제거 등록 및 <code>/VERYSILENT</code> 무인 설치 지원</li>
+        <li>설치 단계에서 앱 본체 및 <code>ahbiyout_core.exe</code> 방화벽 규칙(기본 이름 + 버전 이름) 조용히 자동 등록 및 설치형(<code>Setup</code>) 셀프 업데이트 지원</li>
       </ul>
     </div>
   </section>
@@ -176,7 +182,7 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
     </h2>
     <div style="background-color: #0f172a; color: #f8fafc; border-radius: 12px; padding: 20px; text-align: center;">
       <p style="margin: 0 0 12px 0; font-size: 14px; color: #cbd5e1;">
-        공식 GitHub Releases에서 초경량 라이트 파일(<code>AhBi_OS_Install_Date-Lite-v1.3.0.exe</code>, 약 4~6 MB), 설치형(<code>AhBi_OS_Install_Date-Setup-v1.3.0.exe</code>), 포터블(<code>AhBi_OS_Install_Date-Portable-v1.3.0.exe</code>)을 내려받을 수 있습니다.
+        공식 GitHub Releases에서 초경량 라이트 파일(<code>AhBi_OS_Install_Date-Lite-v1.4.0.exe</code>, 약 4~6 MB), Inno Setup 6 설치형(<code>AhBi_OS_Install_Date-Setup-v1.4.0.exe</code>), 포터블(<code>AhBi_OS_Install_Date-Portable-v1.4.0.exe</code>)을 내려받을 수 있습니다.
       </p>
       <a href="https://github.com/AhBiYout-all/AhBi_OS_Install_Date/releases/latest" target="_blank" rel="noopener noreferrer"
          style="display: inline-block; background-color: #4f46e5; color: #ffffff; text-decoration: none; font-weight: 700; padding: 12px 24px; border-radius: 8px; font-size: 15px;">
@@ -201,7 +207,7 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
         </tr>
         <tr>
           <th style="text-align: left; padding: 10px 12px; background-color: #f1f5f9; border: 1px solid #e2e8f0;">현재 버전</th>
-          <td style="padding: 10px 12px; border: 1px solid #e2e8f0;"><strong>v1.3.0</strong></td>
+          <td style="padding: 10px 12px; border: 1px solid #e2e8f0;"><strong>v1.4.0</strong></td>
         </tr>
         <tr>
           <th style="text-align: left; padding: 10px 12px; background-color: #f1f5f9; border: 1px solid #e2e8f0;">배포일</th>
@@ -255,6 +261,7 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
       8. 전체 업데이트 (기능 개선 기록)
     </h2>
     <ul style="margin: 0; padding-left: 20px; font-size: 14px;">
+      <li><strong>v1.4.0:</strong> 고유 AppID 전용 Inno Setup 6 폴더 풀림 설치 전환, 문서·중복 포터블 파일 제거, 무인 설치, 방화벽 규칙(기본명·버전명) 동시 자동 등록 및 설치형(Setup) 셀프 업데이트 지원</li>
       <li><strong>v1.3.0:</strong> Windows WebView2·Tauri 기반 초경량 라이트 단일 실행 버전(AhBi_OS_Install_Date-Lite) 추가 생성 및 자동 업데이트 매칭 지원</li>
       <li><strong>v1.2.3:</strong> 한 화면 수용을 위한 세로 간격 압축, 프리뷰·프리셋 2열 배치, 3열 푸터 정렬 및 Frost Ice 라이트 테마 대비 보완</li>
       <li><strong>v1.2.2:</strong> Windows MSVC C++ 사이드카·리소스 컴파일 오류 수정, 타이머 조회 데드락 해소, Electron-Builder Windows 캐시 안정화 및 GitHub Actions Node 24 전환</li>
