@@ -1,3 +1,29 @@
+# 🛠 AhBi_OS_Install_Date v1.2.1 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.2.1 (GitHub Actions CI & Release Verification Results Integration)
+- **배포일**: 2026년 11월 28일
+- **구분**: 패치 (PATCH)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. GitHub Actions CI 검증 워크플로 신설 (`.github/workflows/ci.yml`)
+- `main` 브랜치 푸시, Pull Request 및 수동 실행 시 TypeScript 타입 검사(`npm run lint`), Node 스크립트 구문 검증, Vite 프로덕션 번들, MSVC C++ 사이드카(`ahbiyout_core.exe`) 컴파일 및 포터블 스모크 빌드를 자동 수행합니다.
+- 빌드 결과 및 SHA-256 해시를 GitHub Actions Step Summary와 아티팩트(`ahbi-web-dist-*`, `ahbi-windows-ci-*`)로 저장합니다.
+
+### 2. GitHub Actions 빌드 결과를 GitHub Release에 자동 반영 (`.github/workflows/release.yml`, `docs/GITHUB_GUIDE.md`)
+- `release.yml`을 **검증·빌드(`build-and-verify`) → 릴리즈 게시(`publish-release`)** 2단계 파이프라인으로 고도화했습니다.
+- C++ 네이티브 리소스(`ahbiyout_core.rc`) 링크 및 단독 모듈(`modules/AhBi_OS_Install_Date.exe`) 사전 스테이징을 포함하고, 빌드 결과를 `SHA256SUMS.txt` 및 `BUILD_VERIFICATION_REPORT.md`로 생성해 Actions 아티팩트로 업로드한 뒤 최종 GitHub Release 자산과 릴리즈 본문(Actions 실행 링크, 파일 크기, SHA-256 체크섬)에 함께 첨부합니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `package-lock.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src/services/ahbiyout_core.rc`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_sync.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.2.1`)
+
+---
+
 # 🛠 AhBi_OS_Install_Date v1.2.0 패치 노트 (Patch Notes)
 
 ## 📅 패치 개요

@@ -1,13 +1,13 @@
 {
   "manifestVersion": "1.0",
   "generatedAt": "2026-11-28T00:02:00Z",
-  "coreVersion": "1.2.0",
+  "coreVersion": "1.2.1",
   "modules": [
     {
       "id": "allinone",
       "executable": "AhBi_OS_Install_Date.exe",
       "bundlePath": "/modules/AhBi_OS_Install_Date.js",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "name": {
         "KO": "AhBi_OS_Install_Date",
         "EN": "AhBi_OS_Install_Date"

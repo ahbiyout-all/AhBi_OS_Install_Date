@@ -1,6 +1,6 @@
 {
   "productName": "AhBi_OS_Install_Date",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "identifier": "com.ahbiyout.osinstalldate",
   "build": {
     "frontendDist": "../dist"

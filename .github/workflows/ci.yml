@@ -1,0 +1,133 @@
+name: CI Build & Verification
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify-web-and-syntax:
+    name: TypeScript, Syntax & Vite Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install Node Dependencies
+        run: npm ci
+
+      - name: Run TypeScript Typecheck (npm run lint)
+        run: npm run lint
+
+      - name: Verify Node Script Syntax
+        run: |
+          node -c main.js
+          node -c preload.js
+          node -c scripts/sync_version.js
+
+      - name: Build Production Web Bundle (Vite)
+        run: npm run build
+        env:
+          VITE_PORT: 3000
+
+      - name: Write CI Summary
+        shell: bash
+        run: |
+          {
+            echo "### Web & Syntax Verification Passed"
+            echo "- TypeScript Check (\`npm run lint\`): PASSED"
+            echo "- Electron Main/Preload Syntax: PASSED"
+            echo "- Vite Production Bundle (\`dist/\`): PASSED"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Web Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ahbi-web-dist-${{ github.run_number }}
+          path: dist/
+          retention-days: 14
+
+  verify-windows-native-build:
+    name: Windows C++ Sidecar & Electron Build Check
+    runs-on: windows-latest
+    needs: verify-web-and-syntax
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install Node Dependencies
+        run: npm ci
+
+      - name: Build Web Frontend (Vite)
+        run: npm run build
+        env:
+          VITE_PORT: 3000
+
+      - name: Setup Developer Command Prompt (MSVC)
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Compile C++ Sidecar & Native Modules
+        shell: cmd
+        run: |
+          if not exist bin mkdir bin
+          set "RES_OPT="
+          if exist "src\services\ahbiyout_core.rc" (
+            rc.exe /nologo /fo ahbiyout_core.res src\services\ahbiyout_core.rc
+            if exist "ahbiyout_core.res" set "RES_OPT=ahbiyout_core.res"
+          )
+          cl.exe /O2 /EHsc /Fe:bin\ahbiyout_core.exe src/services/ahbiyout-core.cpp src/native/AhBiTimerOpt.cpp src/native/AhBiShareAcl.cpp src/native/AhBiHiveMount.cpp src/native/AhBiDiskRaw.cpp src/native/AhBiVssLite.cpp src/native/AhBiNetFast.cpp src/native/AhBiAccountSam.cpp src/native/AhBiBcdBoot.cpp src/native/AhBiMemPurge.cpp src/native/AhBiFileUnlock.cpp src/native/AhBiCpuTopology.cpp src/native/AhBiScmOpt.cpp src/native/AhBiEvtClean.cpp src/native/AhBiAudioOpt.cpp src/native/AhBiSysRestore.cpp src/native/AhBiGpuOpt.cpp src/native/AhBiAutoRun.cpp %RES_OPT% Advapi32.lib Netapi32.lib User32.lib Shell32.lib Winmm.lib Avrt.lib Ole32.lib Uuid.lib Ws2_32.lib Iphlpapi.lib Shlwapi.lib Psapi.lib Powrprof.lib Dxgi.lib Version.lib
+
+      - name: Package Portable Smoke Build
+        shell: cmd
+        run: |
+          if not exist modules mkdir modules
+          npx electron-builder --config build-config-allinone.json
+          if exist "release\modules\allinone\AhBi_OS_Install_Date.exe" (
+            copy /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "release\AhBi_OS_Install_Date-CI-Portable.exe"
+          )
+
+      - name: Generate CI Checksums & Summary
+        shell: bash
+        run: |
+          mkdir -p ci_artifacts
+          cp -f bin/ahbiyout_core.exe ci_artifacts/ 2>/dev/null || true
+          cp -f release/AhBi_OS_Install_Date-CI-Portable.exe ci_artifacts/ 2>/dev/null || true
+          (cd ci_artifacts && sha256sum * > SHA256SUMS.txt)
+          {
+            echo "### Windows Native & Portable Build Summary"
+            echo '```'
+            cat ci_artifacts/SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Windows CI Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ahbi-windows-ci-${{ github.run_number }}
+          path: ci_artifacts/
+          retention-days: 14

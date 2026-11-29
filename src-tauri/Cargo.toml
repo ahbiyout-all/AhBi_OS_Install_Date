@@ -1,6 +1,6 @@
 [package]
 name = "AhBi_OS_Install_Date"
-version = "1.2.0"
+version = "1.2.1"
 description = "AhBi_OS_Install_Date - OS Install Date & Time Change & Immediate Verification Utility"
 authors = ["AhBiYout"]
 license = ""

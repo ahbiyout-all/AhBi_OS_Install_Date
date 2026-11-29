@@ -5,6 +5,12 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      prerelease:
+        description: 'Mark release as prerelease'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: release-${{ github.ref_name }}
@@ -14,9 +20,11 @@ permissions:
   contents: write
 
 jobs:
-  build-windows-installer:
-    name: Build & Publish Windows Installer (.exe)
+  build-and-verify:
+    name: Verify, Build & Stage Release Artifacts
     runs-on: windows-latest
+    outputs:
+      version_tag: ${{ steps.sync_ver.outputs.VERSION_TAG }}
 
     steps:
       - name: Checkout Repository
@@ -35,68 +43,182 @@ jobs:
 
       - name: Synchronize Version Consistency
         id: sync_ver
+        shell: bash
         run: |
-          node scripts/sync_version.js
-          node -e "
-            const p = require('./package.json');
-            const tag = 'v' + p.version;
-            console.log('VERSION_TAG=' + tag);
-            const fs = require('fs');
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'VERSION_TAG=' + tag + '\n');
-          "
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            node scripts/sync_version.js "${{ github.ref_name }}"
+          else
+            node scripts/sync_version.js
+          fi
+          TAG=$(node -e "const p=require('./package.json'); console.log('v'+p.version);")
+          echo "VERSION_TAG=$TAG"
+          echo "VERSION_TAG=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Verify TypeScript & Electron Scripts
+        run: |
+          npm run lint
+          node -c main.js
+          node -c preload.js
+          node -c scripts/sync_version.js
 
       - name: Build Web Frontend (Vite)
         run: npm run build
         env:
           VITE_PORT: 3000
 
-      - name: Setup Developer Command Prompt & Compile Native C++ Sidecar
+      - name: Setup Developer Command Prompt (MSVC)
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: Compile C++ Sidecar Binary (ahbiyout_core.exe)
         shell: cmd
-        continue-on-error: true
         run: |
           if not exist bin mkdir bin
-          cl.exe /O2 /EHsc /Fe:bin\ahbiyout_core.exe src/services/ahbiyout-core.cpp src/native/AhBiTimerOpt.cpp src/native/AhBiShareAcl.cpp src/native/AhBiHiveMount.cpp src/native/AhBiDiskRaw.cpp src/native/AhBiVssLite.cpp src/native/AhBiNetFast.cpp src/native/AhBiAccountSam.cpp src/native/AhBiBcdBoot.cpp src/native/AhBiMemPurge.cpp src/native/AhBiFileUnlock.cpp src/native/AhBiCpuTopology.cpp src/native/AhBiScmOpt.cpp src/native/AhBiEvtClean.cpp src/native/AhBiAudioOpt.cpp src/native/AhBiSysRestore.cpp src/native/AhBiGpuOpt.cpp src/native/AhBiAutoRun.cpp Advapi32.lib Netapi32.lib User32.lib Shell32.lib Winmm.lib Avrt.lib Ole32.lib Uuid.lib Ws2_32.lib Iphlpapi.lib Shlwapi.lib Psapi.lib Powrprof.lib Dxgi.lib Version.lib
+          set "RES_OPT="
+          if exist "src\services\ahbiyout_core.rc" (
+            rc.exe /nologo /fo ahbiyout_core.res src\services\ahbiyout_core.rc
+            if exist "ahbiyout_core.res" set "RES_OPT=ahbiyout_core.res"
+          )
+          cl.exe /O2 /EHsc /Fe:bin\ahbiyout_core.exe src/services/ahbiyout-core.cpp src/native/AhBiTimerOpt.cpp src/native/AhBiShareAcl.cpp src/native/AhBiHiveMount.cpp src/native/AhBiDiskRaw.cpp src/native/AhBiVssLite.cpp src/native/AhBiNetFast.cpp src/native/AhBiAccountSam.cpp src/native/AhBiBcdBoot.cpp src/native/AhBiMemPurge.cpp src/native/AhBiFileUnlock.cpp src/native/AhBiCpuTopology.cpp src/native/AhBiScmOpt.cpp src/native/AhBiEvtClean.cpp src/native/AhBiAudioOpt.cpp src/native/AhBiSysRestore.cpp src/native/AhBiGpuOpt.cpp src/native/AhBiAutoRun.cpp %RES_OPT% Advapi32.lib Netapi32.lib User32.lib Shell32.lib Winmm.lib Avrt.lib Ole32.lib Uuid.lib Ws2_32.lib Iphlpapi.lib Shlwapi.lib Psapi.lib Powrprof.lib Dxgi.lib Version.lib
+
+      - name: Build Standalone Module Binary (modules\AhBi_OS_Install_Date.exe)
+        shell: cmd
+        run: |
+          if not exist modules mkdir modules
+          npx electron-builder --config build-config-allinone.json
+          if exist "release\modules\allinone\AhBi_OS_Install_Date.exe" (
+            copy /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
+            rd /S /Q "release\modules\allinone" >nul 2>&1
+          )
 
       - name: Build Windows Installer & Portable Binary
         shell: cmd
         run: |
-          if not exist modules mkdir modules
-          if not exist bin mkdir bin
           npx electron-builder --win nsis portable
-          if exist "release\AhBi_OS_Install_Date-Setup.exe" move /Y "release\AhBi_OS_Install_Date-Setup.exe" "release\AhBi_OS_Install_Date-Setup-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
-          if exist "release\AhBi_OS_Install_Date-Portable.exe" move /Y "release\AhBi_OS_Install_Date-Portable.exe" "release\AhBi_OS_Install_Date-Portable-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
+          if exist "release\AhBi_OS_Install_Date-Setup.exe" (
+            move /Y "release\AhBi_OS_Install_Date-Setup.exe" "release\AhBi_OS_Install_Date-Setup-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
+          )
+          if exist "release\AhBi_OS_Install_Date-Portable.exe" (
+            move /Y "release\AhBi_OS_Install_Date-Portable.exe" "release\AhBi_OS_Install_Date-Portable-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
+          )
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract Patch Notes for Release
-        id: release_notes
+      - name: Stage Action Results, Checksums & Verification Report
         shell: bash
+        env:
+          VER_TAG: ${{ steps.sync_ver.outputs.VERSION_TAG }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
         run: |
-          node -e "
-            const fs = require('fs');
-            try {
-              const txt = fs.readFileSync('docs/PATCH_NOTES.md', 'utf8');
-              const sections = txt.split(/^# /m);
-              const latest = sections[1] ? '# ' + sections[1] : txt.slice(0, 2000);
-              fs.writeFileSync('RELEASE_CHANGELOG.md', latest.trim());
-            } catch (e) {
-              fs.writeFileSync('RELEASE_CHANGELOG.md', 'AhBi_OS_Install_Date Release ' + process.env.GITHUB_REF_NAME);
-            }
-          "
+          mkdir -p release_bundle
+          cp -f "release/AhBi_OS_Install_Date-Setup-${VER_TAG}.exe" release_bundle/
+          cp -f "release/AhBi_OS_Install_Date-Portable-${VER_TAG}.exe" release_bundle/
 
-      - name: Create or Update GitHub Release (Windows Setup & Portable Assets)
+          (cd release_bundle && sha256sum *.exe > SHA256SUMS.txt)
+
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const verTag = process.env.VER_TAG;
+            const runUrl = process.env.RUN_URL;
+            const runNumber = process.env.RUN_NUMBER;
+            const commitSha = process.env.COMMIT_SHA;
+            const shaTxt = fs.readFileSync("release_bundle/SHA256SUMS.txt", "utf8").trim();
+            const exeFiles = fs.readdirSync("release_bundle").filter(f => f.endsWith(".exe"));
+            const sizeRows = exeFiles.map(f => {
+              const bytes = fs.statSync(path.join("release_bundle", f)).size;
+              const mb = (bytes / (1024 * 1024)).toFixed(2);
+              return "| `" + f + "` | " + mb + " MB (" + bytes.toLocaleString("en-US") + " bytes) |";
+            }).join("\n");
+
+            const report = [
+              "# AhBi_OS_Install_Date " + verTag + " Build & Verification Report",
+              "",
+              "- **Workflow Run**: " + runUrl,
+              "- **Commit SHA**: `" + commitSha + "`",
+              "- **Platform**: Windows x64 (`windows-latest`)",
+              "- **TypeScript Check (`npm run lint`)**: PASSED",
+              "- **Node Script Syntax (`main.js`, `preload.js`)**: PASSED",
+              "- **Vite Production Build**: PASSED",
+              "- **C++ Native Sidecar (`ahbiyout_core.exe`)**: COMPILED",
+              "",
+              "## Release Assets",
+              "| File | Size |",
+              "| --- | --- |",
+              sizeRows,
+              "",
+              "## SHA-256 Checksums",
+              "```text",
+              shaTxt,
+              "```",
+              ""
+            ].join("\n");
+
+            fs.writeFileSync("release_bundle/BUILD_VERIFICATION_REPORT.md", report, "utf8");
+
+            let patchBody = "AhBi_OS_Install_Date Release " + verTag;
+            try {
+              const txt = fs.readFileSync("docs/PATCH_NOTES.md", "utf8");
+              const sections = txt.split(/^# /m);
+              if (sections[1]) patchBody = "# " + sections[1].trim();
+            } catch (e) {}
+
+            const combined = [
+              patchBody,
+              "",
+              "---",
+              "",
+              "## GitHub Actions 빌드 결과 및 무결성 검증",
+              "- **GitHub Actions 실행 로그**: [Workflow Run #" + runNumber + "](" + runUrl + ")",
+              "- **자동 검증 결과**: TypeScript 검사 · 스크립트 구문 · Vite 번들 · C++ 네이티브 사이드카 · Windows x64 패키징 통과",
+              "",
+              "| 배포 파일 | 파일 크기 |",
+              "| --- | --- |",
+              sizeRows,
+              "",
+              "### SHA-256 Checksums (`SHA256SUMS.txt`)",
+              "```text",
+              shaTxt,
+              "```"
+            ].join("\n");
+
+            fs.writeFileSync("release_bundle/RELEASE_CHANGELOG.md", combined, "utf8");
+          '
+
+          cat release_bundle/BUILD_VERIFICATION_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload GitHub Actions Release Bundle Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ahbi-release-bundle-${{ steps.sync_ver.outputs.VERSION_TAG }}
+          path: release_bundle/
+          retention-days: 30
+
+  publish-release:
+    name: Publish GitHub Release with Action Results
+    runs-on: ubuntu-latest
+    needs: build-and-verify
+
+    steps:
+      - name: Download Verified Release Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ahbi-release-bundle-${{ needs.build-and-verify.outputs.version_tag }}
+          path: release_bundle
+
+      - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.sync_ver.outputs.VERSION_TAG }}
-          name: AhBi_OS_Install_Date ${{ steps.sync_ver.outputs.VERSION_TAG }}
-          body_path: RELEASE_CHANGELOG.md
+          tag_name: ${{ needs.build-and-verify.outputs.version_tag }}
+          name: AhBi_OS_Install_Date ${{ needs.build-and-verify.outputs.version_tag }}
+          body_path: release_bundle/RELEASE_CHANGELOG.md
           draft: false
-          prerelease: false
+          prerelease: ${{ inputs.prerelease == true }}
           files: |
-            release/AhBi_OS_Install_Date-Setup-*.exe
-            release/AhBi_OS_Install_Date-Portable-*.exe
+            release_bundle/AhBi_OS_Install_Date-Setup-*.exe
+            release_bundle/AhBi_OS_Install_Date-Portable-*.exe
+            release_bundle/SHA256SUMS.txt
+            release_bundle/BUILD_VERIFICATION_REPORT.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

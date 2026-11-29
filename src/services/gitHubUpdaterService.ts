@@ -56,7 +56,7 @@ export const GITHUB_REPO_CONFIG = {
 };
 
 // Current App Version (Synced with package.json SSoT)
-export const CURRENT_APP_VERSION = '1.2.0';
+export const CURRENT_APP_VERSION = '1.2.1';
 
 class GitHubUpdaterService {
   private cacheKey = 'ahbi_github_update_cache';
