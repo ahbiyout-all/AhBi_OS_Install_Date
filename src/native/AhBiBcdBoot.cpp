@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 8 Implementation: AhBiBcdBoot.cpp
  * Pure Win32 EFI Bootloader, ESP Mount & BCD Repair Engine
  */

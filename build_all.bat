@@ -46,16 +46,17 @@ goto PIPELINE_ERROR_EXIT
 :STEP2_OK
 echo [OK] Step 2 succeeded.
 
-:: STEP 3: Ultra-Lightweight Standalone Binary (AhBi_OS_Install_Date.exe - Tauri Engine)
+:: STEP 3: Standalone Executable (AhBi_OS_Install_Date.exe)
 echo.
 echo =======================================================================
-echo [*] [STEP 3/4] Invoking Ultra-Lightweight Standalone Pipeline (build_tauri_modules.bat)...
+echo [*] [STEP 3/4] Invoking Standalone Binary Pipeline (npm run build:allinone)...
 echo =======================================================================
-call build_tauri_modules.bat
-if %ERRORLEVEL% EQU 0 goto STEP3_OK
-
-echo [WARNING] build_tauri_modules.bat returned non-zero code. Trying fallback electron builder...
-call build_modules.bat
+call npm run build:allinone
+if exist "release\modules\allinone\AhBi_OS_Install_Date.exe" (
+    move /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "release\modules\AhBi_OS_Install_Date.exe" >nul
+    copy /Y "release\modules\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
+    rd /S /Q "release\modules\allinone" >nul 2>&1
+)
 if %ERRORLEVEL% EQU 0 goto STEP3_OK
 
 echo [ERROR] Step 3 (Standalone Binary) failed. Aborting pipeline.

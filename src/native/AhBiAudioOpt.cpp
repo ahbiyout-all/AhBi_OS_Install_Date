@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 14 Implementation: AhBiAudioOpt.cpp
  * Direct WASAPI & MMCSS Low-Latency Pro Audio Engine
  */

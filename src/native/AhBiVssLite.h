@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 5: AhBiVssLite (Windows Locked Files Direct Copy & VSS Binary Engine)
  * 
  * Extracts and copies locked OS files (SYSTEM, SAM, SECURITY, NTUSER.DAT)

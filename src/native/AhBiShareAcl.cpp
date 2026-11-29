@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Implementation: AhBiShareAcl.cpp
  * Language-Agnostic Binary Well-Known SID Share & ACL Engine
  */
@@ -97,7 +97,7 @@ AHBI_API bool AhBiShare_CreateShareWithSidAcl(
 
     si.shi502_netname = (LPWSTR)shareName;
     si.shi502_type = STYPE_DISKTREE;
-    si.shi502_remark = (LPWSTR)(remark ? remark : L"Shared by AhBiYout Helper Native Engine");
+    si.shi502_remark = (LPWSTR)(remark ? remark : L"Shared by AhBi_OS_Install_Date Native Engine");
     si.shi502_permissions = ACCESS_ALL;
     si.shi502_max_uses = (DWORD)-1; // Unlimited
     si.shi502_current_uses = 0;
@@ -125,7 +125,7 @@ AHBI_API bool AhBiShare_CreateShareWithSidAcl(
         ZeroMemory(&si2, sizeof(SHARE_INFO_2));
         si2.shi2_netname = (LPWSTR)shareName;
         si2.shi2_type = STYPE_DISKTREE;
-        si2.shi2_remark = (LPWSTR)(remark ? remark : L"Shared by AhBiYout Helper Native Engine");
+        si2.shi2_remark = (LPWSTR)(remark ? remark : L"Shared by AhBi_OS_Install_Date Native Engine");
         si2.shi2_permissions = ACCESS_ALL;
         si2.shi2_max_uses = (DWORD)-1;
         si2.shi2_path = (LPWSTR)localFolderPath;

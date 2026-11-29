@@ -23,14 +23,14 @@ set "PATCH_VERSION="
 where node >nul 2>&1
 if %ERRORLEVEL% NEQ 0 goto FALLBACK_VERSION
 
-for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.0.5'); } } catch(e) { console.log('v1.0.5'); }"') do set "PATCH_VERSION=%%V"
+for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.2.0'); } } catch(e) { console.log('v1.2.0'); }"') do set "PATCH_VERSION=%%V"
 goto VERSION_DETECTED
 
 :FALLBACK_VERSION
-set "PATCH_VERSION=v1.0.5"
+set "PATCH_VERSION=v1.2.0"
 
 :VERSION_DETECTED
-if not defined PATCH_VERSION set "PATCH_VERSION=v1.0.5"
+if not defined PATCH_VERSION set "PATCH_VERSION=v1.2.0"
 
 set "CLEAN_VERSION=!PATCH_VERSION!"
 if "!CLEAN_VERSION:~0,1!"=="v" set "CLEAN_VERSION=!CLEAN_VERSION:~1!"
@@ -164,7 +164,7 @@ echo =======================================================================
 echo  [1] Compile Windows Installer Setup (build_installer.bat)
 echo      - Packages AhBi_OS_Install_Date-Setup-!PATCH_VERSION!.exe
 echo.
-echo  [2] Build Standalone Executable (build_tauri_modules.bat)
+echo  [2] Build Standalone Executable (npm run build:allinone)
 echo      - Single Standalone Executable: AhBi_OS_Install_Date.exe
 echo.
 echo  [3] Build C++ Native Engine Sidecar (build_cpp.bat)
@@ -183,8 +183,8 @@ set /p TARGET_CHOICE="Enter selection [1-6]: "
 
 if "%TARGET_CHOICE%"=="1" goto COMPILE_SETUP
 if "!TARGET_CHOICE!"=="1" goto COMPILE_SETUP
-if "%TARGET_CHOICE%"=="2" goto RUN_TAURI_STANDALONE
-if "!TARGET_CHOICE!"=="2" goto RUN_TAURI_STANDALONE
+if "%TARGET_CHOICE%"=="2" goto RUN_STANDALONE_TAURI
+if "!TARGET_CHOICE!"=="2" goto RUN_STANDALONE_TAURI
 if "%TARGET_CHOICE%"=="3" goto BUILD_CPP_ONLY
 if "!TARGET_CHOICE!"=="3" goto BUILD_CPP_ONLY
 if "%TARGET_CHOICE%"=="4" goto BUILD_WEB_ONLY
@@ -257,42 +257,17 @@ echo Press any key to return to the Main Menu...
 pause
 goto MENU
 
-:RUN_TAURI_STANDALONE
-echo.
-echo =======================================================================
-echo     LAUNCHING STANDALONE BUILDER (AhBi_OS_Install_Date.exe)
-echo =======================================================================
-set "USE_CARGO=0"
-if exist "%USERPROFILE%\.cargo\bin\cargo.exe" set "PATH=%USERPROFILE%\.cargo\bin;!PATH!"
-if defined CARGO_HOME if exist "%CARGO_HOME%\bin\cargo.exe" set "PATH=%CARGO_HOME%\bin;!PATH!"
-if exist "C:\Users\%USERNAME%\.cargo\bin\cargo.exe" set "PATH=C:\Users\%USERNAME%\.cargo\bin;!PATH!"
-if exist "%LOCALAPPDATA%\Programs\Rust\bin\cargo.exe" set "PATH=%LOCALAPPDATA%\Programs\Rust\bin;!PATH!"
-if exist "C:\Rust\.cargo\bin\cargo.exe" set "PATH=C:\Rust\.cargo\bin;!PATH!"
-
-where cargo >nul 2>&1
-if %ERRORLEVEL% EQU 0 set "USE_CARGO=1"
-if exist "%USERPROFILE%\.cargo\bin\cargo.exe" set "USE_CARGO=1"
-if defined CARGO_HOME if exist "%CARGO_HOME%\bin\cargo.exe" set "USE_CARGO=1"
-if exist "C:\Users\%USERNAME%\.cargo\bin\cargo.exe" set "USE_CARGO=1"
-
-if "!USE_CARGO!"=="1" goto RUN_STANDALONE_TAURI
-
 :RUN_STANDALONE_ELECTRON
-echo [INFO] Rust/Cargo not detected in PATH.
-echo [INFO] Running standard Node.js / Electron standalone builder...
-set "BUILD_CALLER=MASTER"
-call build_modules.bat
-set "BUILD_CALLER="
-goto STANDALONE_FINISHED
-
 :RUN_STANDALONE_TAURI
-echo [INFO] Rust/Cargo detected. Running ultra-lightweight Tauri builder...
+echo [INFO] Running standalone All-in-One builder (AhBi_OS_Install_Date.exe)...
 set "BUILD_CALLER=MASTER"
-call build_tauri_modules.bat
+call npm run build:allinone
 set "BUILD_CALLER="
-if %ERRORLEVEL% EQU 0 goto STANDALONE_FINISHED
-echo [WARNING] Tauri build reported issues. Falling back to Electron builder...
-goto RUN_STANDALONE_ELECTRON
+if exist "release\modules\allinone\AhBi_OS_Install_Date.exe" (
+    move /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "release\modules\AhBi_OS_Install_Date.exe" >nul
+    copy /Y "release\modules\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
+    rd /S /Q "release\modules\allinone" >nul 2>&1
+)
 
 :STANDALONE_FINISHED
 echo.

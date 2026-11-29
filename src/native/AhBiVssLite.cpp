@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Implementation: AhBiVssLite.cpp
  * Windows Locked Files Direct Copy & VSS Binary Parser Engine
  */

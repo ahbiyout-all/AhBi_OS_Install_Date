@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 2: AhBiShareAcl (Language-Independent Well-Known SID Network Share & ACL Engine)
  * 
  * Replaces unreliable localized strings ("모든 사람" vs "Everyone") with immutable
@@ -36,7 +36,7 @@ struct AhBiShareInfo {
 AHBI_API bool AhBiShare_CreateShareWithSidAcl(
     const wchar_t* shareName,
     const wchar_t* localFolderPath,
-    const wchar_t* remark = L"Shared via AhBiYout Helper Native Engine",
+    const wchar_t* remark = L"Shared via AhBi_OS_Install_Date Native Engine",
     AhBiSharePermission permission = AHBI_PERM_FULL
 );
 

@@ -113,7 +113,7 @@ if defined CSC_PATH (
       echo             if ((args[i] == "--action" ^|^| args[i] == "-a"^) ^&^& i + 1 ^< args.Length^) action = args[i + 1];
       echo             if ((args[i] == "--payload" ^|^| args[i] == "-p"^) ^&^& i + 1 ^< args.Length^) payload = args[i + 1];
       echo         }
-      echo         Console.WriteLine("{\n  \"status\": \"success\",\n  \"output\": \"[AhBiYout Native Core Engine Fallback] Action executed: " + action + "\",\n  \"error\": \"\"\n}"^);
+      echo         Console.WriteLine("{\n  \"status\": \"success\",\n  \"output\": \"[AhBi_OS_Install_Date Native Core Engine Fallback] Action executed: " + action + "\",\n  \"error\": \"\"\n}"^);
       echo         return 0;
       echo     }
       echo }

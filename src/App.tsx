@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, ShieldCheck, CheckCircle2, AlertTriangle, RefreshCw, Clock, RotateCcw, Globe, Palette, Sparkles } from 'lucide-react';
+import { Calendar, ShieldCheck, CheckCircle2, AlertTriangle, RefreshCw, Clock, RotateCcw, Globe, Palette, Sparkles, ArrowUpCircle, ExternalLink } from 'lucide-react';
 import { safeStorage } from '@/utils/safeStorage';
 import { systemApi } from '@/services/systemApi';
+import {
+  gitHubUpdaterService,
+  GitHubReleaseInfo,
+  GITHUB_REPO_CONFIG,
+  CURRENT_APP_VERSION,
+} from '@/services/gitHubUpdaterService';
+import { GitHubUpdateModal } from '@/components/GitHubUpdateModal';
+import { AdminPrivilegeChecker } from '@/components/AdminPrivilegeChecker';
 
 type Language = 'KO' | 'EN';
 type VerificationStatus = 'idle' | 'writing' | 'verifying' | 'verified' | 'failed';
@@ -44,7 +52,7 @@ const formatForDateTimeInput = (rawStr: any): string => {
 export default function App() {
   const [lang, setLang] = useState<Language>('KO');
   const [themeId, setThemeId] = useState<string>('black');
-  const [currentDisplayDate, setCurrentDisplayDate] = useState<string>('2024-01-15 10:30:00');
+  const [currentDisplayDate, setCurrentDisplayDate] = useState<string>('Checking...');
   const [newDate, setNewDate] = useState<string>('');
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -53,6 +61,9 @@ export default function App() {
   const [verifiedInfo, setVerifiedInfo] = useState<{ dateStr: string; timestamp?: string } | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isCheckingUpdate, setIsCheckingUpdate] = useState<boolean>(false);
+  const [updateRelease, setUpdateRelease] = useState<GitHubReleaseInfo | null>(null);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState<boolean>(false);
 
   const normalizeTargetDateTime = (raw: string): string => {
     const clean = formatForDateTimeInput(raw);
@@ -116,8 +127,38 @@ export default function App() {
     }
   };
 
+  const checkGitHubUpdates = async (manual = false) => {
+    setIsCheckingUpdate(true);
+    try {
+      const res = await gitHubUpdaterService.checkForUpdates(manual);
+      if (res.hasUpdate && res.releaseInfo) {
+        setUpdateRelease(res.releaseInfo);
+        if (manual || !res.isDismissed) {
+          setIsUpdateModalOpen(true);
+        }
+      } else if (manual) {
+        if (res.error) {
+          setErrorMessage(
+            lang === 'KO'
+              ? `업데이트 확인 실패: ${res.error}`
+              : `Update check failed: ${res.error}`
+          );
+        } else {
+          setSuccessMessage(
+            lang === 'KO'
+              ? `✅ 현재 최신 버전(v${CURRENT_APP_VERSION})을 사용 중입니다.`
+              : `✅ You are running the latest version (v${CURRENT_APP_VERSION}).`
+          );
+        }
+      }
+    } finally {
+      setIsCheckingUpdate(false);
+    }
+  };
+
   useEffect(() => {
     fetchCurrentDate();
+    checkGitHubUpdates(false);
   }, []);
 
   const handleResetToSystemDefault = async () => {
@@ -273,6 +314,25 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-2">
+          {/* GitHub Update Check */}
+          <button
+            type="button"
+            onClick={() => checkGitHubUpdates(true)}
+            disabled={isCheckingUpdate}
+            className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 ${
+              updateRelease
+                ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/40'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-white/10'
+            }`}
+            title={lang === 'KO' ? 'GitHub 업데이트 확인' : 'Check GitHub Updates'}
+          >
+            <ArrowUpCircle className={`w-3.5 h-3.5 text-emerald-400 ${isCheckingUpdate ? 'animate-spin' : ''}`} />
+            <span>v{CURRENT_APP_VERSION}</span>
+            {updateRelease && (
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+            )}
+          </button>
+
           {/* Language Toggle */}
           <button
             onClick={() => setLang(lang === 'KO' ? 'EN' : 'KO')}
@@ -297,6 +357,9 @@ export default function App() {
           </button>
         </div>
       </div>
+
+      {/* Administrator Privilege Checker Banner */}
+      <AdminPrivilegeChecker lang={lang} themeId={themeId} />
 
       {/* Main Container Card */}
       <div className={`w-full max-w-2xl ${activeTheme.card} ${activeTheme.border} border rounded-3xl shadow-2xl backdrop-blur-xl flex flex-col overflow-hidden`}>
@@ -503,6 +566,101 @@ export default function App() {
           </button>
         </div>
       </div>
+
+      {/* Developer, Copyright & Official Channel Footer */}
+      <footer
+        className={`w-full max-w-2xl mt-4 rounded-2xl border p-4 text-[11px] transition-colors ${
+          themeId === 'frost'
+            ? 'bg-white/90 border-slate-200 text-slate-700 shadow-sm'
+            : 'bg-slate-900/70 border-white/10 text-slate-300'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-current/10">
+          <span className={`font-bold tracking-tight ${themeId === 'frost' ? 'text-slate-900' : 'text-white'}`}>
+            {lang === 'KO' ? '[제작자 및 공식 채널 안내]' : '[Creator & Official Channels]'}
+          </span>
+          <span className="font-mono text-[10px] opacity-75">
+            AhBi_OS_Install_Date v{CURRENT_APP_VERSION}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 leading-relaxed">
+          <div className="flex items-center justify-between gap-2">
+            <span className="opacity-70 shrink-0">{lang === 'KO' ? '개발자' : 'Developer'}</span>
+            <span className={`font-semibold ${themeId === 'frost' ? 'text-slate-900' : 'text-slate-100'}`}>
+              {GITHUB_REPO_CONFIG.developer}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="opacity-70 shrink-0">{lang === 'KO' ? '저작권' : 'Copyright'}</span>
+            <span className={`font-semibold ${themeId === 'frost' ? 'text-slate-900' : 'text-slate-100'}`}>
+              © {GITHUB_REPO_CONFIG.copyright}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="opacity-70 shrink-0">{lang === 'KO' ? '소속회사' : 'Company'}</span>
+            <span className={`font-semibold truncate ${themeId === 'frost' ? 'text-slate-900' : 'text-slate-100'}`}>
+              {GITHUB_REPO_CONFIG.companyName}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="opacity-70 shrink-0">{lang === 'KO' ? '소속' : 'Website'}</span>
+            <a
+              href={GITHUB_REPO_CONFIG.companyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`font-mono underline truncate flex items-center gap-1 transition-colors ${
+                themeId === 'frost' ? 'text-indigo-600 hover:text-indigo-500' : 'text-indigo-400 hover:text-indigo-300'
+              }`}
+            >
+              {GITHUB_REPO_CONFIG.companyUrl}
+              <ExternalLink className="w-3 h-3 shrink-0" />
+            </a>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 sm:col-span-2">
+            <span className="opacity-70 shrink-0">{lang === 'KO' ? 'GitHub 저장소' : 'GitHub Repository'}</span>
+            <a
+              href={GITHUB_REPO_CONFIG.profileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`font-mono underline truncate flex items-center gap-1 transition-colors ${
+                themeId === 'frost' ? 'text-indigo-600 hover:text-indigo-500' : 'text-indigo-400 hover:text-indigo-300'
+              }`}
+              title={GITHUB_REPO_CONFIG.repoUrl}
+            >
+              {GITHUB_REPO_CONFIG.profileUrl}
+              <ExternalLink className="w-3 h-3 shrink-0" />
+            </a>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 sm:col-span-2">
+            <span className="opacity-70 shrink-0">{lang === 'KO' ? '공식 구글 블로그' : 'Official Google Blog'}</span>
+            <a
+              href={GITHUB_REPO_CONFIG.blogUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`font-mono underline truncate flex items-center gap-1 transition-colors ${
+                themeId === 'frost' ? 'text-indigo-600 hover:text-indigo-500' : 'text-indigo-400 hover:text-indigo-300'
+              }`}
+            >
+              {GITHUB_REPO_CONFIG.blogUrl}
+              <ExternalLink className="w-3 h-3 shrink-0" />
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      {/* Auto Update Notification Modal */}
+      <GitHubUpdateModal
+        isOpen={isUpdateModalOpen}
+        onClose={() => setIsUpdateModalOpen(false)}
+        releaseInfo={updateRelease}
+        lang={lang}
+      />
     </div>
   );
 }

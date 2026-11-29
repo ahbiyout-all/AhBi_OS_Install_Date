@@ -1,6 +1,6 @@
 {
   "productName": "AhBi_OS_Install_Date",
-  "version": "1.0.5",
+  "version": "1.2.0",
   "identifier": "com.ahbiyout.osinstalldate",
   "build": {
     "frontendDist": "../dist"
@@ -17,9 +17,9 @@
     "icon": [
       "../icon.ico"
     ],
-    "publisher": "CISNET / AhBiYout",
+    "publisher": "AhBiYout ((주)청운정보시스템 / cisnet.co.kr)",
     "copyright": "Copyright © 1998-2026 AhBiYout. All rights reserved.",
     "shortDescription": "AhBi_OS_Install_Date Utility for Windows",
-    "longDescription": "AhBi_OS_Install_Date - Precision Windows Registry OS Install Date & Time Changer with Real-time Verification (https://github.com/ahbiyout-all/AhBi_OS_Install_Date)"
+    "longDescription": "AhBi_OS_Install_Date - Precision Windows Registry OS Install Date & Time Changer with Real-time Verification (https://github.com/AhBiYout-all/AhBi_OS_Install_Date)"
   }
 }

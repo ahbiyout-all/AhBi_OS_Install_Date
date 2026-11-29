@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 10: AhBiFileUnlock.h (NT Kernel Handle Scanner & Zero-Downtime File Unlock Engine)
  * 
  * Directly queries NT Kernel System Call:

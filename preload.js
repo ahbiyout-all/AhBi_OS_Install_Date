@@ -17,5 +17,12 @@ contextBridge.exposeInMainWorld('electron', {
   maximizeApp: () => ipcRenderer.send('app-toggle-maximize'),
   getNativeDiskInfo: () => ipcRenderer.invoke('get-native-disk-info'),
   runCmd: (cmd) => ipcRenderer.invoke('run-cmd', cmd),
+  getRuntimeEnv: () => ipcRenderer.invoke('get-runtime-env'),
+  performPortableSelfUpdate: (payload) => ipcRenderer.invoke('perform-portable-self-update', payload),
+  onPortableUpdateProgress: (callback) => {
+    const handler = (_event, data) => callback(data);
+    ipcRenderer.on('portable-update-progress', handler);
+    return () => ipcRenderer.removeListener('portable-update-progress', handler);
+  },
   platform: process.platform
 });

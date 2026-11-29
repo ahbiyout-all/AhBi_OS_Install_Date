@@ -261,5 +261,84 @@ export const systemApi = {
     } else if (typeof window !== 'undefined') {
       window.close();
     }
+  },
+
+  getRuntimeEnv: async (): Promise<{ runtime: 'electron' | 'tauri' | 'web'; isPackaged: boolean; isPortable: boolean; exePath: string | null }> => {
+    if (isTauri()) {
+      try {
+        const res = await invoke<{ runtime: string; is_packaged: boolean; is_portable: boolean; exe_path: string | null }>('get_runtime_env');
+        return {
+          runtime: 'tauri',
+          isPackaged: !!res?.is_packaged,
+          isPortable: !!res?.is_portable,
+          exePath: res?.exe_path || null,
+        };
+      } catch {
+        return { runtime: 'tauri', isPackaged: true, isPortable: true, exePath: null };
+      }
+    }
+    if (typeof window !== 'undefined' && window.electron?.getRuntimeEnv) {
+      try {
+        const res = await window.electron.getRuntimeEnv();
+        return {
+          runtime: 'electron',
+          isPackaged: !!res?.isPackaged,
+          isPortable: !!res?.isPortable,
+          exePath: res?.exePath || null,
+        };
+      } catch {
+        return { runtime: 'electron', isPackaged: false, isPortable: false, exePath: null };
+      }
+    }
+    return { runtime: 'web', isPackaged: false, isPortable: false, exePath: null };
+  },
+
+  performPortableSelfUpdate: async (
+    downloadUrl: string,
+    expectedSize?: number,
+    onProgress?: (data: { stage: string; percent: number; downloadedBytes?: number; totalBytes?: number; targetPath?: string }) => void
+  ): Promise<{ success: boolean; code?: string; targetPath?: string; message?: string; error?: string }> => {
+    if (isTauri()) {
+      try {
+        onProgress?.({ stage: 'downloading', percent: 30, downloadedBytes: 0, totalBytes: expectedSize });
+        const res = await invoke<{ success: boolean; output?: string; error?: string }>('perform_portable_self_update', {
+          downloadUrl,
+          expectedSize: expectedSize || null,
+        });
+        if (res?.success) {
+          onProgress?.({ stage: 'replacing', percent: 100, targetPath: res.output });
+          return {
+            success: true,
+            targetPath: res.output,
+            message: '포터블 파일 교체를 위해 앱을 종료하고 새 버전을 실행합니다.',
+          };
+        }
+        return {
+          success: false,
+          code: 'TAURI_UPDATE_FAILED',
+          error: res?.error || 'Tauri 포터블 셀프 교체에 실패했습니다.',
+        };
+      } catch (error: any) {
+        return { success: false, code: 'TAURI_INVOKE_ERROR', error: error?.toString() || 'Tauri update error' };
+      }
+    }
+
+    if (typeof window !== 'undefined' && window.electron?.performPortableSelfUpdate) {
+      let unsubscribe: (() => void) | undefined;
+      if (onProgress && window.electron.onPortableUpdateProgress) {
+        unsubscribe = window.electron.onPortableUpdateProgress(onProgress);
+      }
+      try {
+        return await window.electron.performPortableSelfUpdate({ downloadUrl, expectedSize });
+      } finally {
+        unsubscribe?.();
+      }
+    }
+
+    return {
+      success: false,
+      code: 'WEB_PREVIEW',
+      error: '웹 미리보기 환경에서는 로컬 포터블(.exe) 파일 교체를 직접 실행할 수 없습니다. 데스크톱 포터블 앱에서 실행하거나 아래 수동 다운로드를 이용하세요.',
+    };
   }
 };

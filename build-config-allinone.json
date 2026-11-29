@@ -33,7 +33,7 @@
     "requestedExecutionLevel": "requireAdministrator",
     "artifactName": "AhBi_OS_Install_Date.${ext}",
     "icon": "icon.ico",
-    "legalTrademarks": "AhBi_OS_Install_Date™ CISNET. All rights reserved."
+    "legalTrademarks": "AhBi_OS_Install_Date™ AhBiYout ((주)청운정보시스템 / cisnet.co.kr). All rights reserved."
   },
   "portable": {
     "artifactName": "AhBi_OS_Install_Date.${ext}",

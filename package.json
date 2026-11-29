@@ -1,20 +1,20 @@
 {
   "name": "ahbi-os-install-date",
-  "version": "1.0.5",
+  "version": "1.2.0",
   "main": "main.js",
   "description": "AhBi_OS_Install_Date Utility",
   "engines": {
     "node": ">=22.12.0"
   },
   "author": {
-    "name": "AhBiYout (CISNET)",
-    "url": "https://github.com/ahbiyout-all/AhBi_OS_Install_Date"
+    "name": "AhBiYout",
+    "url": "https://ahbiyoutvibe.blogspot.com/"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ahbiyout-all/AhBi_OS_Install_Date.git"
+    "url": "https://github.com/AhBiYout-all/AhBi_OS_Install_Date.git"
   },
-  "homepage": "https://github.com/ahbiyout-all/AhBi_OS_Install_Date",
+  "homepage": "https://github.com/AhBiYout-all/AhBi_OS_Install_Date",
   "scripts": {
     "dev": "vite --port 3000 --host 0.0.0.0",
     "dev:dashboard": "vite",
@@ -63,7 +63,7 @@
   "build": {
     "appId": "com.ahbiyout.osinstalldate",
     "productName": "AhBi_OS_Install_Date",
-    "copyright": "Copyright © 1998-2026 CISNET & AhBiYout. All rights reserved.",
+    "copyright": "Copyright © 1998-2026 AhBiYout. All rights reserved.",
     "compression": "maximum",
     "asar": true,
     "asarUnpack": [],
@@ -109,7 +109,7 @@
       "requestedExecutionLevel": "requireAdministrator",
       "artifactName": "AhBi_OS_Install_Date.${ext}",
       "icon": "icon.ico",
-      "legalTrademarks": "AhBi_OS_Install_Date™ CISNET. All rights reserved."
+      "legalTrademarks": "AhBi_OS_Install_Date™ AhBiYout ((주)청운정보시스템 / cisnet.co.kr). All rights reserved."
     },
     "nsis": {
       "oneClick": false,

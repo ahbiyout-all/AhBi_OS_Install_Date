@@ -24,9 +24,9 @@ echo [ERROR] Node.js is required for installer packaging.
 goto INSTALLER_ERROR_EXIT
 
 :NODE_PRESENT_INSTALLER
-for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.0.5'); } } catch(e) { console.log('v1.0.5'); }"') do set "PATCH_VERSION=%%V"
+for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.2.0'); } } catch(e) { console.log('v1.2.0'); }"') do set "PATCH_VERSION=%%V"
 
-if not defined PATCH_VERSION set "PATCH_VERSION=v1.0.5"
+if not defined PATCH_VERSION set "PATCH_VERSION=v1.2.0"
 set "CLEAN_VERSION=!PATCH_VERSION!"
 if "!CLEAN_VERSION:~0,1!"=="v" set "CLEAN_VERSION=!CLEAN_VERSION:~1!"
 

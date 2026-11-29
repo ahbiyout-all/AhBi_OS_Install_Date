@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * RAII Wrapper Utilities: AhBiRaii.h
  * 
  * Provides automated resource acquisition is initialization (RAII) wrappers

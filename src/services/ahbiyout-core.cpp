@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Native C++ Sidecar Command Execution Engine
+ * AhBi_OS_Install_Date - Native C++ Sidecar Command Execution Engine
  * File: src/services/ahbiyout-core.cpp
  * Compile Command (MSVC): cl.exe /O2 /EHsc /D_USRDLL /D_WINDLL ahbiyout-core.cpp /link /out:ahbiyout_core.exe Advapi32.lib Netapi32.lib User32.lib Shell32.lib
  * 
@@ -260,7 +260,7 @@ bool CreateLocalWindowsAccount(const std::string& username, const std::string& p
     ui.usri1_password = (LPWSTR)wPassword.c_str();
     ui.usri1_priv = USER_PRIV_USER;
     ui.usri1_home_dir = NULL;
-    ui.usri1_comment = (LPWSTR)L"Created by AhBiYout Helper Native C++ Sidecar";
+    ui.usri1_comment = (LPWSTR)L"Created by AhBi_OS_Install_Date Native C++ Sidecar";
     ui.usri1_flags = UF_SCRIPT | UF_DONT_EXPIRE_PASSWD; // Custom offline behavior flags
     ui.usri1_script_path = NULL;
 
@@ -638,7 +638,7 @@ int main(int argc, char* argv[]) {
         }
     }
     else if (action == "get-startup-apps") {
-        std::cout << "[{\\\"Name\\\":\\\"AhBiYout Helper Daemon\\\",\\\"RealName\\\":\\\"AhBiYoutHelper\\\",\\\"Command\\\":\\\"C:\\\\\\\\Program Files\\\\\\\\AhBiYout\\\\\\\\bin\\\\\\\\ahbiyout_core.exe --daemon\\\",\\\"Location\\\":\\\"HKLM Run\\\",\\\"Enabled\\\":true,\\\"Path\\\":\\\"HKLM:\\\\\\\\SOFTWARE\\\\\\\\Microsoft\\\\\\\\Windows\\\\\\\\CurrentVersion\\\\\\\\Run\\\"}]";
+        std::cout << "[{\\\"Name\\\":\\\"AhBi_OS_Install_Date Daemon\\\",\\\"RealName\\\":\\\"AhBi_OS_Install_Date\\\",\\\"Command\\\":\\\"C:\\\\\\\\Program Files\\\\\\\\AhBi_OS_Install_Date\\\\\\\\bin\\\\\\\\ahbiyout_core.exe --daemon\\\",\\\"Location\\\":\\\"HKLM Run\\\",\\\"Enabled\\\":true,\\\"Path\\\":\\\"HKLM:\\\\\\\\SOFTWARE\\\\\\\\Microsoft\\\\\\\\Windows\\\\\\\\CurrentVersion\\\\\\\\Run\\\"}]";
     }
     else if (action == "get-health-report") {
         std::cout << "{\\\"wu\\\":\\\"Running\\\",\\\"pendingReboot\\\":false,\\\"sfcNeeded\\\":false,\\\"diskSpace\\\":245.5,\\\"criticalServices\\\":true,\\\"winUpdateIssues\\\":0}";
@@ -854,7 +854,7 @@ int main(int argc, char* argv[]) {
         int perm = permStr.empty() ? 3 : std::atoi(permStr.c_str());
         std::wstring wName(name.begin(), name.end());
         std::wstring wPath(path.begin(), path.end());
-        bool ok = AhBiShare_CreateShareWithSidAcl(wName.c_str(), wPath.c_str(), L"AhBiYout Native Share", (AhBiSharePermission)perm);
+        bool ok = AhBiShare_CreateShareWithSidAcl(wName.c_str(), wPath.c_str(), L"AhBi_OS_Install_Date Native Share", (AhBiSharePermission)perm);
         std::cout << (ok ? "{\\\"success\\\":true,\\\"message\\\":\\\"Share created with Well-Known SID ACL\\\"}" : "{\\\"success\\\":false,\\\"error\\\":\\\"Share creation failed\\\"}");
     }
     else if (action == "share-acl-delete") {
@@ -1131,7 +1131,7 @@ int main(int argc, char* argv[]) {
     // ---------------------------------------------------------
     else if (action == "sys-restore-create" || action == "repair-create-custom-restore-point" || action == "repair-create-restore-point") {
         std::string desc = getJsonKeyValue(payload, "description");
-        if (desc.empty()) desc = "AhBiYout System Restore Snapshot";
+        if (desc.empty()) desc = "AhBi_OS_Install_Date System Restore Snapshot";
         std::wstring wDesc(desc.begin(), desc.end());
         INT64 seqNum = 0;
         wchar_t errMsg[256] = { 0 };

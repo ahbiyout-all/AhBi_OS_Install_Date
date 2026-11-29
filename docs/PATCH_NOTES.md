@@ -1,3 +1,248 @@
+# 🛠 AhBi_OS_Install_Date v1.2.0 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.2.0 (Administrator Privilege Checker & Elevation Banner)
+- **배포일**: 2026년 11월 28일
+- **구분**: 마이너 (MINOR)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. 관리자 권한(Administrator Privilege) 자동 점검 및 경고 배너 컴포넌트 탑재
+- **초기 로드 권한 자동 진단 (`src/components/AdminPrivilegeChecker.tsx`, `src/App.tsx`)**:
+  - 앱 실행 시 즉시 현재 프로세스의 관리자 권한 승격 여부를 확인하고, 일반 권한으로 실행 중인 경우 콘솔 상단에 경고 배너를 표시합니다.
+  - 배너 내부에서 **관리자 권한으로 재실행(UAC 승격 요청)** 및 **권한 다시 확인** 버튼을 즉시 실행할 수 있으며, 다국어(KO/EN)와 라이트(`Frost Ice`)·다크 테마에 맞춘 고대비 UI를 지원합니다.
+- **데스크톱 권한 감지 신뢰도 보강 (`main.js`, `src-tauri/src/lib.rs`)**:
+  - Electron 및 Tauri 백엔드의 관리자 권한 판별 시 `net session` 외에도 `whoami /groups` 무결성 수준 SID(`S-1-16-12288`, `S-1-16-16384`) 보조 확인을 추가해 서비스 구성과 무관하게 정확히 감지하도록 개선했습니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `package-lock.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src/services/ahbiyout_core.rc`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_sync.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.2.0`)
+
+---
+
+# 🛠 AhBi_OS_Install_Date v1.1.3 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.1.3 (Full App Name Consistency Audit & Broken Script Reference Fix)
+- **배포일**: 2026년 11월 28일
+- **구분**: 패치 (PATCH)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. 전체 프로젝트 앱 명칭(`AhBi_OS_Install_Date`) 일괄 정합성 점검 및 구형 표기 교정
+- **패키지·네이티브 리소스 정합성 통일** (`package-lock.json`, `src/services/ahbiyout_core.rc`, `scripts/sync_version.js`, `AGENTS.md`):
+  - `package-lock.json` 루트 패키지명(`ahbiyout-helper` → `ahbi-os-install-date`) 및 버전(`18.20.0` → `1.1.3`)을 `package.json`과 일치시키고 미사용 `bun.lock`을 삭제했습니다.
+  - `src/services/ahbiyout_core.rc`의 레거시 버전(`18.19.4`)을 현재 SemVer 버전에 맞게 통일하고 `sync_version.js` 자동 동기화 대상에 편입했습니다.
+- **데스크톱 백엔드·로그·C++ 네이티브 엔진 표기 정비** (`main.js`, `src-tauri/src/lib.rs`, `src/services/ahbiyout-core.cpp`, `src/native/*`, `build_cpp.bat`):
+  - `main.js` 및 `src-tauri/src/lib.rs`의 오류 로그 파일명, 문서 로그 폴더(`AhBi_OS_Install_Date_Logs`), 데이터·임시 디렉토리(`AhBi_OS_Install_Date`), 창 제목 fallback을 모두 `AhBi_OS_Install_Date` 기준으로 통일했습니다.
+  - C++ 사이드카(`ahbiyout-core.cpp`) 및 `src/native/*.h`, `src/native/*.cpp` 37개 네이티브 모듈의 구형 제품명 주석과 문자열을 `AhBi_OS_Install_Date`로 교정했습니다.
+
+### 2. 빌드·배포 스크립트 잔존 구형 참조 복구 (`build_release.bat`, `build.bat`, `scripts/export_github_core.js`)
+- `build_release.bat` 및 `scripts/export_github_core.js`에서 v1.1.2에서 정리된 구형 스크립트(`build_tauri_modules.bat`, `build_modules.bat`)를 참조하던 구문을 `npm run build:allinone` 및 `build_all.bat` 기준으로 복구했습니다.
+- `build.bat` 2번 메뉴 안내 문구 및 누락되었던 라벨 분기(`RUN_TAURI_STANDALONE` → `RUN_STANDALONE_TAURI`)를 정상화했습니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `package-lock.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src/services/ahbiyout_core.rc`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_sync.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.1.3`)
+
+---
+
+# 🛠 AhBi_OS_Install_Date v1.1.2 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.1.2 (Redundant Build Scripts Cleanup & Pipeline Optimization)
+- **배포일**: 2026년 11월 28일
+- **구분**: 패치 (PATCH)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. 불필요한 중복 자동 빌드 스크립트 일괄 정리
+- 프로젝트 루트에서 사용되지 않거나 중복되는 구형 빌드 스크립트(`build_modules.bat`, `build_modules.ps1`, `build_tauri_modules.bat`, `build_tauri_modules.ps1`, `build.ps1`, `prepare_github_core.bat`, `repair_dependency_sync.bat`)를 안전하게 삭제했습니다.
+- 핵심 빌드 파이프라인인 `build.bat`, `build_all.bat`, `build_installer.bat`, `build_release.bat`, `build_cpp.bat`, `build_web.bat`가 `build-config-allinone.json` 및 `npm run build:allinone` 기반으로 일원화되도록 오케스트레이션을 정비했습니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_*.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.1.2`)
+
+---
+
+# 🛠 AhBi_OS_Install_Date v1.1.1 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.1.1 (Self-Reflection Deep Audit & Stability Fixes)
+- **배포일**: 2026년 11월 28일
+- **구분**: 패치 (PATCH)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. Electron 데스크톱 창 제어 및 포트 정합성 오류 수정 (`main.js`)
+- 커스텀 창 제어 버튼이 없는 UI에서 창 제목 표시줄·닫기/최소화 버튼이 숨겨지던 `titleBarStyle: 'hidden'` 설정을 `autoHideMenuBar: true`로 수정해 기본 창 이동·닫기·최소화 제어를 정상 복구했습니다.
+- 개발 모드 기본 fallback 포트를 구형 `28080`에서 표준 `3000`으로 교정하고, 기본 창 제목을 `AhBi_OS_Install_Date`로 통일했습니다.
+
+### 2. 포터블 셀프 교체 안정성 강화 및 Tauri 백엔드 일관성 보완 (`main.js`, `src-tauri/src/lib.rs`)
+- Electron/Tauri 포터블 셀프 교체 재시도 횟수를 `25회`에서 `40회`(최대 12초)로 확장해 포터블 래퍼의 파일 잠금 해제 지연 상황에서도 안정적으로 교체되도록 보강했습니다.
+- `src-tauri/src/lib.rs`에 교체 실패 시 `.bak` 백업 자동 복구(Rollback) 로직을 추가하고 창 제목을 `AhBi_OS_Install_Date`로 통일했습니다.
+
+### 3. 초기 일시 표시 상태 및 업데이트 알림 시인성 개선 (`src/App.tsx`, `src/components/GitHubUpdateModal.tsx`, `.env.example`)
+- 앱 초기 렌더링 시 임시 고정 날짜(`2024-01-15 10:30:00`) 대신 `'Checking...'` 상태를 표시해 실제 레지스트리 조회 완료 전 오인을 방지했습니다.
+- 상단 버전 버튼에 신규 릴리즈 대기 상태 표시등(인디케이터)을 추가하고, 웹/개발 환경 실행 시 업데이트 모달 내 안내 문구를 명확화했습니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_*.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.1.1`)
+
+---
+
+# 🛠 AhBi_OS_Install_Date v1.1.0 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.1.0 (Portable Self-Replacing Auto-Update Module)
+- **배포일**: 2026년 11월 28일
+- **구분**: 마이너 (MINOR)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. 포터블 실행 파일 셀프 교체(Self-Replace) 자동 업데이트 모듈 탑재
+- **Electron & Tauri 데스크톱 셀프 교체 엔진** (`main.js`, `preload.js`, `src-tauri/src/lib.rs`, `src/services/systemApi.ts`):
+  - 자동 업데이트 알림 팝업에서 사용자가 업데이트를 확인하면 GitHub Releases에서 최신 포터블 실행 파일(`AhBi_OS_Install_Date-Portable-*.exe`)을 HTTPS로 다운로드합니다.
+  - 다운로드 직후 파일 크기 및 Windows PE(`MZ`) 헤더 무결성을 검증하고, 현재 프로세스 종료 대기 → 백업 및 포터블 `.exe` 원자적 교체 → 새 버전 자동 재실행 → 임시 파일 정리까지 자동 수행합니다.
+- **실시간 진행률 및 단계 표시 UI** (`src/components/GitHubUpdateModal.tsx`, `src/services/gitHubUpdaterService.ts`):
+  - 다운로드 진행률(%), PE 헤더 검증, 셀프 교체 및 재시작 단계를 모달 내부에서 실시간으로 표시합니다.
+
+### 2. GitHub Releases 포터블(.exe) 릴리즈 자산 빌드 추가 (`.github/workflows/release.yml`)
+- Windows 릴리즈 워크플로에서 기존 NSIS 설치 파일(`AhBi_OS_Install_Date-Setup-*.exe`)과 함께 셀프 교체용 포터블 실행 파일(`AhBi_OS_Install_Date-Portable-*.exe`)을 자동 빌드해 릴리즈 자산으로 첨부합니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_*.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.1.0`)
+
+---
+
+# 🛠 AhBi_OS_Install_Date v1.0.9 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.0.9 (Google Blogger & GitHub Official Documentation Suite)
+- **배포일**: 2026년 11월 28일
+- **구분**: 패치 (PATCH)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. Google Blogger 게시용 공식 문서 생성 (`docs/GOOGLE_BLOGGER_POST.md`)
+- **[작성 모드 (서식 있는 텍스트)]** 및 **[HTML 편집 모드]** 2가지 포맷으로 즉시 복사·게시 가능한 문서를 작성했습니다.
+- 요청된 순서(`제목 → 본문 → 업데이트 → 앱 그림 → 다운로드 → 버전정보 → 시스템 요구 사항 → 제작자 및 공식 채널 안내 → 전체 업데이트(기능 개선 기록) → 추천 태그`)를 준수하고, 추천 태그는 한·영 혼합 16개(20개 이하 / 200자 이내)로 구성했습니다.
+
+### 2. GitHub 운영·릴리즈 공식 문서 생성 및 SSoT 버전 동기화 확장 (`docs/GITHUB_GUIDE.md`, `scripts/sync_version.js`, `AGENTS.md`, `README.md`)
+- GitHub Releases 자동 업데이트, Windows 전용 NSIS 인스톨러 워크플로, `.gitignore` 보안·제외 정책, 릴리즈 노트 템플릿을 정리한 `docs/GITHUB_GUIDE.md`를 신설했습니다.
+- `scripts/sync_version.js`가 `docs/GOOGLE_BLOGGER_POST.md` 및 `docs/GITHUB_GUIDE.md`의 최신 버전 표기를 자동 동기화하도록 확장했습니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_*.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.0.9`)
+
+---
+
+# 🛠 AhBi_OS_Install_Date v1.0.8 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.0.8 (Footer Creator, Copyright & Official Channel Panel)
+- **배포일**: 2026년 11월 28일
+- **구분**: 패치 (PATCH)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. 하단 푸터 제작자 및 공식 채널 안내 영역 확장 (`src/App.tsx`)
+- 앱 하단 푸터에 **개발자(`AhBiYout`)**, **저작권(`AhBiYout`)**, **소속회사(`(주)청운정보시스템 (cisnet.co.kr)`)**, **소속(`https://www.cisnet.co.kr`)**, **GitHub 저장소(`https://github.com/AhBiYout-all`)**, **공식 구글 블로그(`https://ahbiyoutvibe.blogspot.com/`)** 전체 항목과 클릭 가능한 공식 링크를 명시적으로 표시했습니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_*.bat`, `docs/PATCH_NOTES.md` (`v1.0.8`)
+
+---
+
+# 🛠 AhBi_OS_Install_Date v1.0.7 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.0.7 (Official Developer, Copyright & Company Affiliation Metadata Update)
+- **배포일**: 2026년 11월 28일
+- **구분**: 패치 (PATCH)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. 제작자·저작권·공식 채널 및 소속회사 정보 일괄 갱신
+- **개발자 / 저작권**: `AhBiYout`으로 일원화하고 `package.json`, `build-config-allinone.json`, `src-tauri/tauri.conf.json`, `src/services/ahbiyout_core.rc`, `metadata.json`의 저작권·상표권 표기를 정비했습니다.
+- **소속회사 정보 변경**: 기존 `CISNET` 단독 표기를 **`(주)청운정보시스템 (cisnet.co.kr)`** 및 공식 홈페이지 **`https://www.cisnet.co.kr`**로 변경했습니다(`App.tsx` 하단 푸터, `GitHubUpdateModal.tsx`, `gitHubUpdaterService.ts`, `install.bat`, `tauri.conf.json`, `ahbiyout_core.rc`, `README.md`).
+- **공식 채널**: GitHub 저장소(`https://github.com/AhBiYout-all`) 및 공식 구글 블로그(`https://ahbiyoutvibe.blogspot.com/`) 링크를 UI와 문서 전반에 동기화했습니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json` (`v1.0.7`)
+- `public/config.json` (`v1.0.7`)
+- `public/module-manifest.json` (`v1.0.7`)
+- `src/services/gitHubUpdaterService.ts` (`v1.0.7`)
+- `src-tauri/tauri.conf.json` & `src-tauri/Cargo.toml` (`v1.0.7`)
+- `installer.nsh`, `install.bat`, `build*.bat`, `github_*.bat` (`v1.0.7`)
+- `docs/PATCH_NOTES.md` (`v1.0.7`)
+
+---
+
+# 🛠 AhBi_OS_Install_Date v1.0.6 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.0.6 (GitHub Releases Auto-Updater & Clean Push Pipeline)
+- **배포일**: 2026년 11월 28일
+- **구분**: 마이너 (MINOR)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. GitHub Releases 기반 실시간 자동 업데이트 및 팝업 알림 시스템 추가
+- `src/services/gitHubUpdaterService.ts` 및 `src/components/GitHubUpdateModal.tsx`를 구축하여 앱 실행 시 `https://github.com/AhBiYout-all/AhBi_OS_Install_Date` 최신 릴리즈를 자동 조회하고, 새 버전이 감지되면 업데이트 버튼·GitHub 경로·공식 블로그(`https://ahbiyoutvibe.blogspot.com/`)·버전 정보가 포함된 팝업창이 자동 실행되도록 연동했습니다.
+- 상단 버전 배지 버튼과 하단 개발자(`AhBiYout`) 공식 채널 링크를 추가해 수동 업데이트 확인도 지원합니다.
+
+### 2. Windows PC 전용 인스톨러 릴리즈 워크플로 정리 (`.github/workflows/release.yml`)
+- Windows 레지스트리 전용 유틸리티 특성상 동작하지 않는 Android(APK)/iOS 타겟은 배제하고, `windows-latest` 러너에서 NSIS Windows 설치 파일(`AhBi_OS_Install_Date-Setup-*.exe`)만 생성해 GitHub Release 자산으로 첨부하도록 개편했습니다.
+
+### 3. `.gitignore` 및 자동 푸시 스크립트(`github_sync.bat`) 보안·제외 규칙 강화
+- `github_sync.bat`, `github_release.bat`, `prepare_github_core.bat`, `repair_dependency_sync.bat`, `scripts/export_github_core.js`, `github_core/`, 빌드 산출물, 모바일 바이너리(`*.apk`/`*.ipa`), `.env`·개인 이메일 정보 등이 GitHub에 업로드되지 않도록 `.gitignore`와 푸시 전 자동 제외·차단 검사를 강화했습니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json` (`v1.0.6`)
+- `public/config.json` (`v1.0.6`)
+- `public/module-manifest.json` (`v1.0.6`)
+- `src/services/gitHubUpdaterService.ts` (`v1.0.6`)
+- `src-tauri/tauri.conf.json` & `src-tauri/Cargo.toml` (`v1.0.6`)
+- `installer.nsh`, `install.bat`, `build*.bat`, `github_*.bat` (`v1.0.6`)
+- `docs/PATCH_NOTES.md` (`v1.0.6`)
+
+---
+
 # 🛠 AhBi_OS_Install_Date v1.0.5 패치 노트 (Patch Notes)
 
 ## 📅 패치 개요

@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 11 Implementation: AhBiCpuTopology.cpp
  * Hybrid P/E Core Topology & CPU Scheduling Engine
  */

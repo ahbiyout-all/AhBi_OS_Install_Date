@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 9: AhBiMemPurge.h (Ultra-Fast NT Kernel Memory Purge & Working Set Trimmer Engine)
  * 
  * Directly calls undocumented Windows NT kernel system calls:

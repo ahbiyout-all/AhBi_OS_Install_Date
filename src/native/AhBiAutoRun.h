@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 17: AhBiAutoRun.h
  * 
  * Direct Win32 Startup Apps, Task Manager StartupApproved Binary Masking & Shell Shortcut Parser Engine:

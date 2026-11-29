@@ -5,10 +5,12 @@
  * 1. package.json
  * 2. public/config.json
  * 3. public/module-manifest.json
- * 4. src-tauri/tauri.conf.json
- * 5. src-tauri/Cargo.toml
- * 6. installer.nsh & install.bat
- * 7. build.bat, build_release.bat, build_installer.bat, github_sync.bat, github_release.bat
+ * 4. src/services/gitHubUpdaterService.ts
+ * 5. src-tauri/tauri.conf.json
+ * 6. src-tauri/Cargo.toml
+ * 7. installer.nsh & install.bat
+ * 8. build.bat, build_release.bat, build_installer.bat, github_sync.bat
+ * 9. src/services/ahbiyout_core.rc & package-lock.json
  */
 
 const fs = require('fs');
@@ -26,7 +28,7 @@ function getTargetVersion() {
     const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
     return pkg.version;
   } catch (e) {
-    return '1.0.4';
+    return '1.1.3';
   }
 }
 
@@ -73,7 +75,12 @@ updateFile('public/module-manifest.json', (content) => {
   return res;
 });
 
-// 4. src-tauri/tauri.conf.json
+// 4. src/services/gitHubUpdaterService.ts
+updateFile('src/services/gitHubUpdaterService.ts', (content) => {
+  return content.replace(/export const CURRENT_APP_VERSION = '[^']+';/, `export const CURRENT_APP_VERSION = '${version}';`);
+});
+
+// 5. src-tauri/tauri.conf.json
 updateFile('src-tauri/tauri.conf.json', (content) => {
   return content.replace(/"version":\s*"[^"]+"/, `"version": "${version}"`);
 });
@@ -93,11 +100,47 @@ updateFile('install.bat', (content) => {
 });
 
 // 8. Batch files fallback versions
-const batFiles = ['build.bat', 'build_release.bat', 'build_installer.bat', 'github_sync.bat', 'github_release.bat'];
+const batFiles = ['build.bat', 'build_release.bat', 'build_installer.bat', 'github_sync.bat'];
 batFiles.forEach(file => {
   updateFile(file, (content) => {
     return content.replace(/v\d+\.\d+\.\d+/g, vTag);
   });
+});
+
+// 9. Native Windows resource metadata & npm lockfile root version
+const [maj = '1', min = '0', pat = '0'] = version.split('.');
+updateFile('src/services/ahbiyout_core.rc', (content) => {
+  let res = content.replace(/FILEVERSION\s+\d+,\d+,\d+,\d+/g, `FILEVERSION     ${maj},${min},${pat},0`);
+  res = res.replace(/PRODUCTVERSION\s+\d+,\d+,\d+,\d+/g, `PRODUCTVERSION  ${maj},${min},${pat},0`);
+  res = res.replace(/(VALUE "FileVersion",\s*)"[^"]+"/g, `$1"${version}.0\\0"`);
+  res = res.replace(/(VALUE "ProductVersion",\s*)"[^"]+"/g, `$1"${version}\\0"`);
+  return res;
+});
+
+updateFile('package-lock.json', (content) => {
+  let count = 0;
+  return content.replace(/"version":\s*"[^"]+"/g, (match) => {
+    count++;
+    return count <= 2 ? `"version": "${version}"` : match;
+  });
+});
+
+// 9. Official docs current-version synchronization (preserves historical patch logs)
+updateFile('docs/GOOGLE_BLOGGER_POST.md', (content) => {
+  let res = content.replace(/(AhBi_OS_Install_Date )v\d+\.\d+\.\d+( —)/g, `$1${vTag}$2`);
+  res = res.replace(/(\*\*최신 버전\*\*: `)v\d+\.\d+\.\d+(`)/g, `$1${vTag}$2`);
+  res = res.replace(/(<strong>최신 버전:<\/strong> <code>)v\d+\.\d+\.\d+(<\/code>)/g, `$1${vTag}$2`);
+  res = res.replace(/(\*\*현재 버전\*\*: \*\*)v\d+\.\d+\.\d+(\*\*)/g, `$1${vTag}$2`);
+  res = res.replace(/(<strong>)v\d+\.\d+\.\d+(<\/strong><\/td>)/g, `$1${vTag}$2`);
+  res = res.replace(/(AhBi_OS_Install_Date-(?:Setup|Portable)-)\d+\.\d+\.\d+(\.exe)/g, `$1${version}$2`);
+  return res;
+});
+
+updateFile('docs/GITHUB_GUIDE.md', (content) => {
+  let res = content.replace(/(\*\*현재 공식 버전\*\*: \*\*)v\d+\.\d+\.\d+(\*\*)/g, `$1${vTag}$2`);
+  res = res.replace(/(AhBi_OS_Install_Date )v\d+\.\d+\.\d+( Release Notes)/g, `$1${vTag}$2`);
+  res = res.replace(/(AhBi_OS_Install_Date-(?:Setup|Portable)-)\d+\.\d+\.\d+(\.exe)/g, `$1${version}$2`);
+  return res;
 });
 
 console.log(`=======================================================`);

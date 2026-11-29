@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Implementation: AhBiDiskRaw.cpp
  * WMI-Free Direct Kernel IOCTL Drive & NVMe SMART Health Diagnostic Engine
  */

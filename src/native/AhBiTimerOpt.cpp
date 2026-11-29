@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Implementation: AhBiTimerOpt.cpp
  * Ultra-Precision 0.500ms Kernel Timer & MMCSS Latency Optimization Engine
  */

@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 16 Implementation: AhBiGpuOpt.cpp
  * Direct DXGI 1.6, GPU Power State & Hardware GPU Scheduling Priority Engine
  */

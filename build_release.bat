@@ -27,9 +27,9 @@ goto RELEASE_ERROR_PAUSE
 
 :NODE_RELEASE_OK
 
-for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.0.5'); } } catch(e) { console.log('v1.0.5'); }"') do set "PATCH_VERSION=%%V"
+for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.2.0'); } } catch(e) { console.log('v1.2.0'); }"') do set "PATCH_VERSION=%%V"
 
-if not defined PATCH_VERSION set "PATCH_VERSION=v1.0.5"
+if not defined PATCH_VERSION set "PATCH_VERSION=v1.2.0"
 
 set "CLEAN_VERSION=!PATCH_VERSION!"
 if "!CLEAN_VERSION:~0,1!"=="v" set "CLEAN_VERSION=!CLEAN_VERSION:~1!"
@@ -98,16 +98,19 @@ if not exist "bin" mkdir "bin"
 if exist "ahbiyout_core.exe" copy /Y "ahbiyout_core.exe" "bin\ahbiyout_core.exe" >nul
 
 echo.
-echo [*] Compiling ultra-lightweight standalone AhBi_OS_Install_Date.exe...
+echo [*] Compiling standalone AhBi_OS_Install_Date.exe...
 set "BUILD_CALLER=MASTER"
-call build_tauri_modules.bat
+call npm run build:allinone
 set "BUILD_CALLER="
+if exist "release\modules\allinone\AhBi_OS_Install_Date.exe" (
+    if not exist "release\modules" mkdir "release\modules"
+    move /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "release\modules\AhBi_OS_Install_Date.exe" >nul
+    copy /Y "release\modules\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
+    rd /S /Q "release\modules\allinone" >nul 2>&1
+)
 if exist "release\modules\AhBi_OS_Install_Date.exe" goto TAURI_RELEASE_OK
 
-echo [INFO] Tauri builder not available or failed. Falling back to electron builder...
-set "BUILD_CALLER=MASTER"
-call build_modules.bat
-set "BUILD_CALLER="
+echo [WARNING] Standalone build artifact not found in release\modules\. Continuing to installer packaging...
 
 :TAURI_RELEASE_OK
 

@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 4: AhBiDiskRaw (WMI-Free Direct IOCTL Disk SMART & NVMe Health Diagnostic Engine)
  * 
  * Directly queries physical drives via Kernel IOCTLs (IOCTL_STORAGE_QUERY_PROPERTY,

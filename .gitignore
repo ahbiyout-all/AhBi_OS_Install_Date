@@ -1,19 +1,20 @@
 # =======================================================================
 # AhBi_OS_Install_Date - Official Core .gitignore Specification
-# Repository: ahbiyout-all/AhBi_OS_Install_Date
+# Developer: AhBiYout (AhBiYout-all)
+# Repository: https://github.com/AhBiYout-all/AhBi_OS_Install_Date
 # Purpose: Strictly ensure ONLY core build-critical sources, documentation,
 # configs, and public assets are tracked on GitHub.
 # =======================================================================
 
 # -----------------------------------------------------------------------
-# 1. Local GitHub Push, Sync & Developer Scripts (Strict Exclusion)
+# 1. Local GitHub Push, Sync & Staging Scripts (Strict Exclusion)
 # -----------------------------------------------------------------------
-# These automation scripts are reserved for local maintainer operations
-# and must NEVER be uploaded to the public GitHub repository.
-# github_sync.bat
-# github_release.bat
-# prepare_github_core.bat
-# scripts/export_github_core.js
+# Reserved strictly for local maintainer operations; NEVER upload to GitHub.
+github_sync.bat
+github_release.bat
+prepare_github_core.bat
+repair_dependency_sync.bat
+scripts/export_github_core.js
 github_core/
 release_notes_temp.md
 RELEASE_CHANGELOG.md
@@ -76,7 +77,7 @@ src-tauri/target/
 src-tauri/bin/
 
 # -----------------------------------------------------------------------
-# 6. Windows Installers & Packages
+# 6. Windows Installers, Archives & Unsupported Mobile Platforms (APK/iOS)
 # -----------------------------------------------------------------------
 *.msi
 *.appx
@@ -84,9 +85,14 @@ src-tauri/bin/
 *.7z
 *.rar
 *.tar.gz
+*.apk
+*.aab
+*.ipa
+android/
+ios/
 
 # -----------------------------------------------------------------------
-# 7. Environment Variables & Secret Configurations
+# 7. Environment Variables, Credentials & Personal Privacy Protection
 # -----------------------------------------------------------------------
 .env
 .env.local
@@ -97,6 +103,9 @@ src-tauri/bin/
 *.key
 *.cert
 *.pfx
+*.p12
+secrets/
+credentials*
 
 # -----------------------------------------------------------------------
 # 8. Logs & Diagnostic Traces

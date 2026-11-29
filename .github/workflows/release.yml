@@ -1,4 +1,4 @@
-name: Build and Publish GitHub Release
+name: Build and Publish Windows Installer Release
 
 on:
   push:
@@ -14,8 +14,8 @@ permissions:
   contents: write
 
 jobs:
-  build-and-release:
-    name: Build & Publish Release Assets
+  build-windows-installer:
+    name: Build & Publish Windows Installer (.exe)
     runs-on: windows-latest
 
     steps:
@@ -50,11 +50,6 @@ jobs:
         env:
           VITE_PORT: 3000
 
-      - name: Compress Web Dist Assets
-        shell: pwsh
-        run: |
-          Compress-Archive -Path dist\* -DestinationPath "dist/AhBi_OS_Install_Date-WebAssets-${{ steps.sync_ver.outputs.VERSION_TAG }}.zip" -Force
-
       - name: Setup Developer Command Prompt & Compile Native C++ Sidecar
         uses: ilammy/msvc-dev-cmd@v1
 
@@ -63,17 +58,16 @@ jobs:
         continue-on-error: true
         run: |
           if not exist bin mkdir bin
-          if not exist release mkdir release
           cl.exe /O2 /EHsc /Fe:bin\ahbiyout_core.exe src/services/ahbiyout-core.cpp src/native/AhBiTimerOpt.cpp src/native/AhBiShareAcl.cpp src/native/AhBiHiveMount.cpp src/native/AhBiDiskRaw.cpp src/native/AhBiVssLite.cpp src/native/AhBiNetFast.cpp src/native/AhBiAccountSam.cpp src/native/AhBiBcdBoot.cpp src/native/AhBiMemPurge.cpp src/native/AhBiFileUnlock.cpp src/native/AhBiCpuTopology.cpp src/native/AhBiScmOpt.cpp src/native/AhBiEvtClean.cpp src/native/AhBiAudioOpt.cpp src/native/AhBiSysRestore.cpp src/native/AhBiGpuOpt.cpp src/native/AhBiAutoRun.cpp Advapi32.lib Netapi32.lib User32.lib Shell32.lib Winmm.lib Avrt.lib Ole32.lib Uuid.lib Ws2_32.lib Iphlpapi.lib Shlwapi.lib Psapi.lib Powrprof.lib Dxgi.lib Version.lib
-          if exist bin\ahbiyout_core.exe copy /Y bin\ahbiyout_core.exe release\ahbiyout_core.exe
-          if exist bin\ahbiyout_core.exe if not exist release\bin mkdir release\bin
-          if exist bin\ahbiyout_core.exe copy /Y bin\ahbiyout_core.exe release\bin\ahbiyout_core.exe
 
-      - name: Package Windows Executables with electron-builder
+      - name: Build Windows Installer & Portable Binary
+        shell: cmd
         run: |
           if not exist modules mkdir modules
           if not exist bin mkdir bin
-          npx electron-builder --win
+          npx electron-builder --win nsis portable
+          if exist "release\AhBi_OS_Install_Date-Setup.exe" move /Y "release\AhBi_OS_Install_Date-Setup.exe" "release\AhBi_OS_Install_Date-Setup-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
+          if exist "release\AhBi_OS_Install_Date-Portable.exe" move /Y "release\AhBi_OS_Install_Date-Portable.exe" "release\AhBi_OS_Install_Date-Portable-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -93,7 +87,7 @@ jobs:
             }
           "
 
-      - name: Create or Update GitHub Release and Upload All Assets (.exe included)
+      - name: Create or Update GitHub Release (Windows Setup & Portable Assets)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.sync_ver.outputs.VERSION_TAG }}
@@ -102,19 +96,7 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            dist/*.zip
-            release/*.exe
-            release/**/*.exe
-            bin/*.exe
-            public/config.json
-            README.md
-            docs/PATCH_NOTES.md
+            release/AhBi_OS_Install_Date-Setup-*.exe
+            release/AhBi_OS_Install_Date-Portable-*.exe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload Build Artifacts Backup
-        uses: actions/upload-artifact@v4
-        with:
-          name: ahbi-os-install-date-build-dist
-          path: dist/
-          retention-days: 14

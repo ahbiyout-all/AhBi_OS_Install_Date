@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 13: AhBiEvtClean.h (Direct Win32 Event Log Purge & Privacy Engine)
  * 
  * Bypasses slow PowerShell/wevtutil process spawning (which takes 20-40 seconds)

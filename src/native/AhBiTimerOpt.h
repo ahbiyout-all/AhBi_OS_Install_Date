@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 1: AhBiTimerOpt (Ultra-Precision Timer & Input Lag Optimization Engine)
  * 
  * Provides sub-millisecond timer resolution (0.5ms = 5000 * 100ns units),

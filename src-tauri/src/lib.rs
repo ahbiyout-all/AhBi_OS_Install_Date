@@ -96,7 +96,7 @@ async fn run_cpp_sidecar(action: String, payload_json: String) -> CommandResult 
     // If external binary not present, automatically extract embedded binary into Temp directory
     if found_path.is_none() {
         let mut temp_path = std::env::temp_dir();
-        temp_path.push("AhBiYout");
+        temp_path.push("AhBi_OS_Install_Date");
         let _ = std::fs::create_dir_all(&temp_path);
         temp_path.push("ahbiyout_core.exe");
 
@@ -158,7 +158,7 @@ async fn get_path(name: String) -> Result<String, String> {
                     return Ok(doc_dir.to_string_lossy().into_owned());
                 }
             }
-            Ok("C:\\AhBiYout_Data".to_string())
+            Ok("C:\\AhBi_OS_Install_Date_Data".to_string())
         },
         "exe" => Ok(std::env::current_exe().unwrap_or_default().to_string_lossy().into_owned()),
         "portable-file" => Ok("".to_string()), // We don't have a specific portable file env var in Tauri by default
@@ -178,14 +178,14 @@ async fn save_file(filename: String, content: String, folder: Option<String>) ->
             if let Some(user_dirs) = directories::UserDirs::new() {
                 if let Some(doc_dir) = user_dirs.document_dir() {
                     path.push(doc_dir);
-                    path.push("AhBiYout_Logs");
+                    path.push("AhBi_OS_Install_Date_Logs");
                 }
             }
         } else {
             path.push(f);
         }
     } else {
-        path.push("C:\\AhBiYout_Data");
+        path.push("C:\\AhBi_OS_Install_Date_Data");
     }
     
     if !path.exists() {
@@ -219,8 +219,19 @@ async fn check_is_admin() -> bool {
             .args(&["/c", "net session"])
             .output()
         {
-            return output.status.success();
+            if output.status.success() {
+                return true;
+            }
         }
+        if let Ok(output) = Command::new("whoami")
+            .creation_flags(CREATE_NO_WINDOW)
+            .args(&["/groups"])
+            .output()
+        {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            return stdout.contains("S-1-16-12288") || stdout.contains("S-1-16-16384");
+        }
+        return false;
     }
     true
 }
@@ -253,12 +264,183 @@ async fn quit_app() {
     std::process::exit(0);
 }
 
+#[derive(serde::Serialize)]
+struct RuntimeEnv {
+    runtime: String,
+    is_packaged: bool,
+    is_portable: bool,
+    exe_path: Option<String>,
+}
+
+#[command]
+async fn get_runtime_env() -> RuntimeEnv {
+    let exe_path = std::env::current_exe()
+        .ok()
+        .map(|p| p.to_string_lossy().into_owned());
+    RuntimeEnv {
+        runtime: "tauri".to_string(),
+        is_packaged: !cfg!(debug_assertions),
+        is_portable: true,
+        exe_path,
+    }
+}
+
+#[command]
+async fn perform_portable_self_update(download_url: String, _expected_size: Option<u64>) -> CommandResult {
+    #[cfg(not(windows))]
+    {
+        let _ = download_url;
+        return CommandResult {
+            success: false,
+            output: None,
+            error: Some("포터블 실행 파일 셀프 교체는 Windows 환경에서만 지원됩니다.".to_string()),
+        };
+    }
+
+    #[cfg(windows)]
+    {
+        let lower_url = download_url.to_lowercase();
+        let is_trusted = lower_url.starts_with("https://github.com/")
+            || lower_url.starts_with("https://objects.githubusercontent.com/")
+            || lower_url.starts_with("https://release-assets.githubusercontent.com/")
+            || lower_url.contains(".githubusercontent.com/")
+            || lower_url.contains(".github.com/");
+
+        if !is_trusted {
+            return CommandResult {
+                success: false,
+                output: None,
+                error: Some("유효한 공식 GitHub 다운로드 경로가 아닙니다.".to_string()),
+            };
+        }
+
+        let current_exe = match std::env::current_exe() {
+            Ok(p) => p,
+            Err(e) => {
+                return CommandResult {
+                    success: false,
+                    output: None,
+                    error: Some(format!("실행 파일 경로 확인 실패: {}", e)),
+                }
+            }
+        };
+
+        let target_exe = current_exe.to_string_lossy().to_string();
+        let pid = std::process::id();
+        let mut staging_path = std::env::temp_dir();
+        staging_path.push(format!("AhBi_OS_Install_Date_update_{}.exe", pid));
+        let staging_str = staging_path.to_string_lossy().to_string();
+
+        let escape_ps = |s: &str| s.replace('\'', "''");
+        let download_ps = format!(
+            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; \
+             $wc = New-Object System.Net.WebClient; \
+             $wc.Headers.Add('User-Agent', 'AhBi_OS_Install_Date-AutoUpdater/1.0'); \
+             $wc.DownloadFile('{}', '{}'); \
+             $bytes = [System.IO.File]::ReadAllBytes('{}'); \
+             if ($bytes.Length -lt 102400 -or $bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) {{ \
+               Remove-Item -LiteralPath '{}' -Force -ErrorAction SilentlyContinue; \
+               throw 'Invalid Windows PE binary'; \
+             }}",
+            escape_ps(&download_url),
+            escape_ps(&staging_str),
+            escape_ps(&staging_str),
+            escape_ps(&staging_str)
+        );
+
+        let dl_status = Command::new("powershell.exe")
+            .creation_flags(CREATE_NO_WINDOW)
+            .args(&["-NoProfile", "-ExecutionPolicy", "Bypass", "-NonInteractive", "-Command", &download_ps])
+            .output();
+
+        match dl_status {
+            Ok(out) if out.status.success() => {}
+            Ok(out) => {
+                let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
+                return CommandResult {
+                    success: false,
+                    output: None,
+                    error: Some(if err.is_empty() { "업데이트 다운로드 또는 파일 검증에 실패했습니다.".to_string() } else { err }),
+                };
+            }
+            Err(e) => {
+                return CommandResult {
+                    success: false,
+                    output: None,
+                    error: Some(format!("PowerShell 실행 실패: {}", e)),
+                };
+            }
+        }
+
+        let mut script_path = std::env::temp_dir();
+        script_path.push(format!("AhBi_SelfReplace_{}.ps1", pid));
+        let script_content = format!(
+            "$targetPid = {pid}\n\
+             $targetExe = '{target}'\n\
+             $stagingExe = '{staging}'\n\
+             $backupExe = \"$targetExe.bak\"\n\
+             $selfScript = $MyInvocation.MyCommand.Path\n\
+             for ($i = 0; $i -lt 120; $i++) {{\n\
+               if (-not (Get-Process -Id $targetPid -ErrorAction SilentlyContinue)) {{ break }}\n\
+               Start-Sleep -Milliseconds 250\n\
+             }}\n\
+             Start-Sleep -Milliseconds 400\n\
+             $replaced = $false\n\
+             for ($attempt = 0; $attempt -lt 40; $attempt++) {{\n\
+               try {{\n\
+                 if (Test-Path -LiteralPath $targetExe) {{ Copy-Item -LiteralPath $targetExe -Destination $backupExe -Force -ErrorAction SilentlyContinue }}\n\
+                 Copy-Item -LiteralPath $stagingExe -Destination $targetExe -Force -ErrorAction Stop\n\
+                 $replaced = $true\n\
+                 break\n\
+               }} catch {{ Start-Sleep -Milliseconds 300 }}\n\
+             }}\n\
+             if ($replaced) {{\n\
+               Remove-Item -LiteralPath $stagingExe -Force -ErrorAction SilentlyContinue\n\
+               Remove-Item -LiteralPath $backupExe -Force -ErrorAction SilentlyContinue\n\
+               Start-Process -FilePath $targetExe -WorkingDirectory (Split-Path -Parent $targetExe)\n\
+             }} else {{\n\
+               if ((Test-Path -LiteralPath $backupExe) -and -not (Test-Path -LiteralPath $targetExe)) {{\n\
+                 Move-Item -LiteralPath $backupExe -Destination $targetExe -Force -ErrorAction SilentlyContinue\n\
+               }}\n\
+             }}\n\
+             Remove-Item -LiteralPath $selfScript -Force -ErrorAction SilentlyContinue\n",
+            pid = pid,
+            target = escape_ps(&target_exe),
+            staging = escape_ps(&staging_str)
+        );
+
+        if let Err(e) = std::fs::write(&script_path, script_content) {
+            return CommandResult {
+                success: false,
+                output: None,
+                error: Some(format!("교체 스크립트 생성 실패: {}", e)),
+            };
+        }
+
+        let _ = Command::new("powershell.exe")
+            .creation_flags(CREATE_NO_WINDOW)
+            .args(&["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", &script_path.to_string_lossy()])
+            .spawn();
+
+        std::thread::spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(350));
+            std::process::exit(0);
+        });
+
+        CommandResult {
+            success: true,
+            output: Some(target_exe),
+            error: None,
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_log::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![run_powershell, run_cpp_sidecar, get_path, save_file, check_is_admin, restart_as_admin, quit_app])
+        .invoke_handler(tauri::generate_handler![run_powershell, run_cpp_sidecar, get_path, save_file, check_is_admin, restart_as_admin, quit_app, get_runtime_env, perform_portable_self_update])
         .setup(|app| {
             let args: Vec<String> = std::env::args().collect();
             let mut tab = "dashboard";
@@ -295,11 +477,7 @@ pub fn run() {
                 }
             }
             
-            let title = if tab == "network_accounts" {
-                "AhBiYout Sharing Helper"
-            } else {
-                "AhBiYout Dashboard Helper"
-            };
+            let title = "AhBi_OS_Install_Date";
             
             let init_script = if is_standalone {
                 format!(

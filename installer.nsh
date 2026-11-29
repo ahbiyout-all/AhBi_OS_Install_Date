@@ -1,4 +1,4 @@
-; AhBi_OS_Install_Date - Custom NSIS Installation Script (v1.0.5)
+; AhBi_OS_Install_Date - Custom NSIS Installation Script (v1.2.0)
 ; Configures installer details, directory architecture (modules, bin, Logs, Backups), and desktop shortcuts
 
 !macro customHeader

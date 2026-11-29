@@ -118,8 +118,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& {
             New-Item -Path $registryPath -Force | Out-Null
         }
         Set-ItemProperty -Path $registryPath -Name 'DisplayName' -Value $appName -Force
-        Set-ItemProperty -Path $registryPath -Name 'DisplayVersion' -Value '1.0.5' -Force
-        Set-ItemProperty -Path $registryPath -Name 'Publisher' -Value 'AhBiYout (CISNET)' -Force
+        Set-ItemProperty -Path $registryPath -Name 'DisplayVersion' -Value '1.2.0' -Force
+        Set-ItemProperty -Path $registryPath -Name 'Publisher' -Value 'AhBiYout ((주)청운정보시스템 / cisnet.co.kr)' -Force
         Set-ItemProperty -Path $registryPath -Name 'InstallLocation' -Value $installPath -Force
         Write-Host '  [+] Registry Key configured successfully.' -ForegroundColor Green
     } catch {

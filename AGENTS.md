@@ -29,7 +29,7 @@
 - 코드베이스에 기능 추가, 버그 해결, 빌드 스크립트 수정, UI/UX 개선 등의 변경이 발생할 때마다 `docs/PATCH_NOTES.md` 최상단에 해당하는 버전 섹션을 추가합니다.
 - **포맷 규칙**:
   ```markdown
-  # 🛠 AhBiYout Helper vX.Y.Z (메이저|마이너|패치) 노트 (Patch Notes)
+  # 🛠 AhBi_OS_Install_Date vX.Y.Z 패치 노트 (Patch Notes)
 
   ## 📅 패치 개요
   - **버전**: vX.Y.Z (<패치 키워드/코드명>)
@@ -45,11 +45,14 @@
 
 ### 3️⃣ 전체 프로젝트 버전 동기화 체계 (Single Source of Truth)
 
-버전 승급 시 다음 대상 파일들의 버전을 100% 동일하게 일괄 동기화합니다:
+버전 승급 시 다음 대상 파일들의 버전을 100% 동일하게 일괄 동기화합니다 (`node scripts/sync_version.js X.Y.Z`):
 1. `docs/PATCH_NOTES.md` (최상단 버전 정의)
-2. `package.json` (`"version": "X.Y.Z"`)
-3. `public/config.json` (`"version": "X.Y.Z"`)
-4. `src/components/Header.tsx` & `src/components/Footer.tsx` (UI 버전 표기)
-5. `installer.nsh` (인스톨러 설정 버전)
-6. `build.bat`, `build_release.bat`, `build_tauri_modules.bat` (빌드 파이프라인 산출물 태깅)
+2. `docs/GOOGLE_BLOGGER_POST.md` & `docs/GITHUB_GUIDE.md` (블로거·깃허브 문서 최신 버전 정보 동기화)
+3. `package.json` (`"version": "X.Y.Z"`)
+4. `public/config.json` & `public/module-manifest.json` (`"version": "X.Y.Z"`)
+5. `src/services/gitHubUpdaterService.ts` (`CURRENT_APP_VERSION`, `App.tsx` 및 `GitHubUpdateModal.tsx` UI 반영)
+6. `src-tauri/tauri.conf.json` & `src-tauri/Cargo.toml`
+7. `installer.nsh` & `install.bat` (인스톨러 설정 버전)
+8. `build.bat`, `build_release.bat`, `build_installer.bat`, `github_sync.bat` (빌드 파이프라인 산출물 태깅)
+9. `src/services/ahbiyout_core.rc` & `package-lock.json` (네이티브 리소스 버전 및 패키지 메타데이터 동기화)
 

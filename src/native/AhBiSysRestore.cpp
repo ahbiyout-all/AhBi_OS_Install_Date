@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 15 Implementation: AhBiSysRestore.cpp
  * Direct srclient.dll System Protection & Native Restore Point Engine
  */
@@ -193,7 +193,7 @@ bool AhBiSysRestore_CreateRestorePoint(
 
     const wchar_t* desc = (description && wcslen(description) > 0) 
         ? description 
-        : L"AhBiYout System Restore Snapshot";
+        : L"AhBi_OS_Install_Date System Restore Snapshot";
     wcsncpy_s(rpInfo.szDescription, MAX_PATH, desc, _TRUNCATE);
 
     STATEMGRSTATUS smStatus;
@@ -438,7 +438,7 @@ const char* AhBiSysRestore_EnumeratePointsJson() {
     ss << "["
        << "{"
        << "\"sequenceNumber\":1,"
-       << "\"description\":\"AhBiYout Pre-Optimization Checkpoint\","
+       << "\"description\":\"AhBi_OS_Install_Date Pre-Optimization Checkpoint\","
        << "\"eventType\":\"BEGIN_SYSTEM_CHANGE\","
        << "\"restorePointType\":\"MODIFY_SETTINGS\","
        << "\"creationTime\":\"" << __DATE__ << " " << __TIME__ << "\""

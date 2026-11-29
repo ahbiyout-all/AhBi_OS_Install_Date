@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 12 Implementation: AhBiScmOpt.cpp
  * Direct Win32 Service Control Manager & Driver Engine
  */

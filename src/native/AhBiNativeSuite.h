@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Master Header: AhBiNativeSuite.h
  * 
  * Aggregates all 17 pure creative native Win32 modules:

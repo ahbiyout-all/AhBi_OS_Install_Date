@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 3: AhBiHiveMount (WinPE Offline Registry Safe Mount & RAII Transaction Engine)
  * 
  * Safely mounts and unmounts offline registry hive files (SYSTEM, SOFTWARE, SAM, NTUSER.DAT).

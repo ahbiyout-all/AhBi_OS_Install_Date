@@ -1,5 +1,5 @@
 /**
- * AhBiYout Helper - Pure Native Win32 Creative DLL Suite
+ * AhBi_OS_Install_Date - Pure Native Win32 Creative DLL Suite
  * Module 6: AhBiNetFast.h (Ultra-Fast Adapter Telemetry, WOL Magic Packet & Port Hardening)
  * 
  * Bypasses WMI and PowerShell completely:

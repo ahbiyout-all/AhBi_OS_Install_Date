@@ -33,7 +33,7 @@ try {
 process.on('uncaughtException', (error) => {
   console.error('Uncaught Exception:', error);
   try {
-    const logPath = path.join(appPath, 'ahbiyout_error.log');
+    const logPath = path.join(appPath, 'AhBi_OS_Install_Date_error.log');
     fs.appendFileSync(logPath, `${new Date().toISOString()} - Uncaught Exception: ${error.stack}\n`);
   } catch (e) {}
 });
@@ -41,13 +41,13 @@ process.on('uncaughtException', (error) => {
 process.on('unhandledRejection', (reason, promise) => {
   console.error('Unhandled Rejection at:', promise, 'reason:', reason);
   try {
-    const logPath = path.join(appPath, 'ahbiyout_error.log');
+    const logPath = path.join(appPath, 'AhBi_OS_Install_Date_error.log');
     fs.appendFileSync(logPath, `${new Date().toISOString()} - Unhandled Rejection: ${reason}\n`);
   } catch (e) {}
 });
 
 try {
-  const logPath = path.join(appPath, 'ahbiyout_error.log');
+  const logPath = path.join(appPath, 'AhBi_OS_Install_Date_error.log');
   fs.appendFileSync(logPath, `${new Date().toISOString()} - App Starting... (Path: ${appPath})\n`);
 } catch (e) {}
 
@@ -144,9 +144,9 @@ function getStartupQueryParams() {
 
 function getModuleWindowSettings(query) {
   const defaultSettings = {
-    title: 'AhBiYout Helper Suite - Offline Edition',
-    width: 1250,
-    height: 900
+    title: 'AhBi_OS_Install_Date',
+    width: 1024,
+    height: 768
   };
   if (!query || !query.app) return defaultSettings;
 
@@ -174,20 +174,8 @@ function getModuleWindowSettings(query) {
     console.warn('Failed to read config.json for window settings:', e);
   }
 
-  if (query.app === 'allinone') {
-    return { title: 'AhBiYout Helper - 올인원 통합 마스터 스위트 (All-in-One)', width: 1280, height: 820 };
-  } else if (query.app === 'dashboard') {
-    return { title: 'AhBiYout Dashboard - 대시보드', width: 1100, height: 720 };
-  } else if (query.app === 'network_accounts' || query.app === 'sharing') {
-    return { title: 'AhBiYout Sharing - 네트워크 & 계정 공유', width: 1100, height: 720 };
-  } else if (query.app === 'performance') {
-    return { title: 'AhBiYout Performance - 성능 & 게이밍 튜닝', width: 1100, height: 720 };
-  } else if (query.app === 'disk' || query.app === 'disk_cleaner') {
-    return { title: 'AhBiYout Storage - 저장공간 & 디스크 파지', width: 1100, height: 720 };
-  } else if (query.app === 'repair' || query.app === 'repair_os') {
-    return { title: 'AhBiYout Repair - OS 무결성 & 부팅 복구', width: 1100, height: 720 };
-  } else if (query.app === 'themes') {
-    return { title: 'AhBiYout Themes - 비주얼 테마 & 스타일', width: 1100, height: 720 };
+  if (query.app) {
+    return { title: 'AhBi_OS_Install_Date', width: 1024, height: 768 };
   }
   return defaultSettings;
 }
@@ -213,7 +201,7 @@ function createWindow() {
     minWidth: minW,
     minHeight: minH,
     title: modSettings.title,
-    titleBarStyle: 'hidden',
+    autoHideMenuBar: true,
     backgroundColor: '#0f172a',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -245,7 +233,7 @@ function createWindow() {
 
   if (isDev) {
     const net = require('net');
-    const devPort = parseInt(process.env.VITE_PORT || process.env.PORT || '28080', 10);
+    const devPort = parseInt(process.env.VITE_PORT || process.env.PORT || '3000', 10);
 
     win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL) => {
       if (validatedURL.startsWith(`http://localhost:${devPort}`)) {
@@ -381,7 +369,7 @@ app.on('will-quit', () => {
 app.on('render-process-gone', (event, webContents, details) => {
   console.error('Render process gone:', details.reason);
   try {
-    const logPath = path.join(appPath, 'ahbiyout_error.log');
+    const logPath = path.join(appPath, 'AhBi_OS_Install_Date_error.log');
     fs.appendFileSync(logPath, `${new Date().toISOString()} - Render process gone: ${details.reason} (exit code: ${details.exitCode})\n`);
   } catch (e) {}
 });
@@ -389,7 +377,7 @@ app.on('render-process-gone', (event, webContents, details) => {
 app.on('child-process-gone', (event, details) => {
   console.error('Child process gone:', details.reason);
   try {
-    const logPath = path.join(appPath, 'ahbiyout_error.log');
+    const logPath = path.join(appPath, 'AhBi_OS_Install_Date_error.log');
     fs.appendFileSync(logPath, `${new Date().toISOString()} - Child process gone: ${details.reason} (name: ${details.name})\n`);
   } catch (e) {}
 });
@@ -421,12 +409,17 @@ ipcMain.on('app-quit', () => {
 });
 ipcMain.handle('check-is-admin', async () => {
   if (process.platform !== 'win32') return true;
+  const { execSync } = require('child_process');
   try {
-    const { execSync } = require('child_process');
-    execSync('net session', { stdio: 'ignore' });
+    execSync('net session', { stdio: 'ignore', windowsHide: true });
     return true;
   } catch (e) {
-    return false;
+    try {
+      const groups = execSync('whoami /groups', { encoding: 'utf8', windowsHide: true });
+      return groups.includes('S-1-16-12288') || groups.includes('S-1-16-16384');
+    } catch (err) {
+      return false;
+    }
   }
 });
 
@@ -482,6 +475,264 @@ ipcMain.on('app-toggle-maximize', () => {
 ipcMain.handle('get-path', async (event, name) => {
   if (name === 'portable-file') return process.env.PORTABLE_EXECUTABLE_FILE || null;
   return app.getPath(name);
+});
+
+ipcMain.handle('get-runtime-env', async () => {
+  let exePath = null;
+  try {
+    exePath = process.env.PORTABLE_EXECUTABLE_FILE || (app.isPackaged ? app.getPath('exe') : null);
+  } catch (e) {}
+  return {
+    runtime: 'electron',
+    isPackaged: app.isPackaged,
+    isPortable: Boolean(process.env.PORTABLE_EXECUTABLE_FILE),
+    exePath
+  };
+});
+
+function isTrustedGitHubUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'github.com' ||
+      host.endsWith('.github.com') ||
+      host === 'githubusercontent.com' ||
+      host.endsWith('.githubusercontent.com')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function downloadFileWithRedirects(targetUrl, destPath, expectedSize, onProgress, redirectCount = 0) {
+  return new Promise((resolve, reject) => {
+    if (redirectCount > 6) {
+      reject(new Error('Too many redirects while downloading update package.'));
+      return;
+    }
+    if (!isTrustedGitHubUrl(targetUrl)) {
+      reject(new Error('Untrusted download host. Only official GitHub HTTPS URLs are permitted.'));
+      return;
+    }
+
+    const https = require('https');
+    const req = https.get(
+      targetUrl,
+      {
+        headers: {
+          'User-Agent': 'AhBi_OS_Install_Date-AutoUpdater/1.0',
+          Accept: 'application/octet-stream'
+        },
+        timeout: 30000
+      },
+      (res) => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          res.resume();
+          const nextUrl = new URL(res.headers.location, targetUrl).toString();
+          downloadFileWithRedirects(nextUrl, destPath, expectedSize, onProgress, redirectCount + 1)
+            .then(resolve)
+            .catch(reject);
+          return;
+        }
+
+        if (res.statusCode !== 200) {
+          res.resume();
+          reject(new Error(`GitHub download failed with HTTP ${res.statusCode}`));
+          return;
+        }
+
+        const headerLen = parseInt(res.headers['content-length'] || '0', 10);
+        const totalBytes = headerLen > 0 ? headerLen : (expectedSize || 0);
+        let downloadedBytes = 0;
+
+        const fileStream = fs.createWriteStream(destPath);
+        res.on('data', (chunk) => {
+          downloadedBytes += chunk.length;
+          if (typeof onProgress === 'function') {
+            const percent = totalBytes > 0 ? Math.min(99, Math.round((downloadedBytes / totalBytes) * 100)) : 50;
+            onProgress({ stage: 'downloading', percent, downloadedBytes, totalBytes });
+          }
+        });
+
+        fileStream.on('finish', () => {
+          fileStream.close(() => resolve({ downloadedBytes, totalBytes }));
+        });
+
+        fileStream.on('error', (err) => {
+          try { fs.unlinkSync(destPath); } catch (e) {}
+          reject(err);
+        });
+
+        res.on('error', (err) => {
+          fileStream.destroy();
+          try { fs.unlinkSync(destPath); } catch (e) {}
+          reject(err);
+        });
+
+        res.pipe(fileStream);
+      }
+    );
+
+    req.on('timeout', () => {
+      req.destroy(new Error('Download timed out while connecting to GitHub Releases.'));
+    });
+
+    req.on('error', (err) => {
+      try { if (fs.existsSync(destPath)) fs.unlinkSync(destPath); } catch (e) {}
+      reject(err);
+    });
+  });
+}
+
+ipcMain.handle('perform-portable-self-update', async (event, payload) => {
+  const sendProgress = (data) => {
+    try {
+      if (event?.sender && !event.sender.isDestroyed()) {
+        event.sender.send('portable-update-progress', data);
+      }
+    } catch (e) {}
+  };
+
+  if (process.platform !== 'win32') {
+    return {
+      success: false,
+      code: 'UNSUPPORTED_PLATFORM',
+      error: '포터블 실행 파일 셀프 교체는 Windows 환경에서만 지원됩니다.'
+    };
+  }
+
+  const downloadUrl = payload?.downloadUrl;
+  const expectedSize = Number(payload?.expectedSize || 0);
+
+  if (!downloadUrl || !isTrustedGitHubUrl(downloadUrl)) {
+    return {
+      success: false,
+      code: 'INVALID_URL',
+      error: '유효한 공식 GitHub 다운로드 경로가 아닙니다.'
+    };
+  }
+
+  const targetExe = process.env.PORTABLE_EXECUTABLE_FILE || (app.isPackaged ? app.getPath('exe') : null);
+  if (!targetExe) {
+    return {
+      success: false,
+      code: 'NOT_PACKAGED',
+      error: '개발 모드에서는 셀프 교체를 실행할 수 없습니다. 패키징된 포터블(.exe) 파일에서 실행하거나 수동 다운로드를 이용해 주세요.'
+    };
+  }
+
+  const tempDir = getTempPath();
+  const stagingPath = path.join(tempDir, `AhBi_OS_Install_Date_update_${process.pid}_${Date.now()}.exe`);
+  const scriptPath = path.join(tempDir, `AhBi_SelfReplace_${process.pid}_${Date.now()}.ps1`);
+
+  try {
+    sendProgress({ stage: 'downloading', percent: 0, downloadedBytes: 0, totalBytes: expectedSize });
+    await downloadFileWithRedirects(downloadUrl, stagingPath, expectedSize, sendProgress);
+
+    sendProgress({ stage: 'verifying', percent: 100, downloadedBytes: expectedSize, totalBytes: expectedSize });
+
+    if (!fs.existsSync(stagingPath)) {
+      throw new Error('다운로드된 업데이트 파일을 찾을 수 없습니다.');
+    }
+
+    const stat = fs.statSync(stagingPath);
+    if (stat.size < 102400) {
+      try { fs.unlinkSync(stagingPath); } catch (e) {}
+      throw new Error(`다운로드 파일 크기가 비정상적입니다 (${stat.size} bytes).`);
+    }
+
+    const fd = fs.openSync(stagingPath, 'r');
+    const headerBuf = Buffer.alloc(2);
+    fs.readSync(fd, headerBuf, 0, 2, 0);
+    fs.closeSync(fd);
+
+    if (headerBuf[0] !== 0x4d || headerBuf[1] !== 0x5a) {
+      try { fs.unlinkSync(stagingPath); } catch (e) {}
+      throw new Error('유효한 Windows 실행 파일(PE/MZ 헤더)이 아닙니다.');
+    }
+
+    sendProgress({ stage: 'replacing', percent: 100, targetPath: targetExe });
+
+    const escapePs = (str) => String(str).replace(/'/g, "''");
+    const psScript = `
+$targetPid = ${process.pid}
+$targetExe = '${escapePs(targetExe)}'
+$stagingExe = '${escapePs(stagingPath)}'
+$backupExe = "$targetExe.bak"
+$selfScript = $MyInvocation.MyCommand.Path
+
+for ($i = 0; $i -lt 120; $i++) {
+  $proc = Get-Process -Id $targetPid -ErrorAction SilentlyContinue
+  if (-not $proc) { break }
+  Start-Sleep -Milliseconds 250
+}
+Start-Sleep -Milliseconds 400
+
+$replaced = $false
+for ($attempt = 0; $attempt -lt 40; $attempt++) {
+  try {
+    if (Test-Path -LiteralPath $targetExe) {
+      Copy-Item -LiteralPath $targetExe -Destination $backupExe -Force -ErrorAction SilentlyContinue
+    }
+    Copy-Item -LiteralPath $stagingExe -Destination $targetExe -Force -ErrorAction Stop
+    $replaced = $true
+    break
+  } catch {
+    Start-Sleep -Milliseconds 300
+  }
+}
+
+if ($replaced) {
+  Remove-Item -LiteralPath $stagingExe -Force -ErrorAction SilentlyContinue
+  Remove-Item -LiteralPath $backupExe -Force -ErrorAction SilentlyContinue
+  Start-Process -FilePath $targetExe -WorkingDirectory (Split-Path -Parent $targetExe)
+} else {
+  if ((Test-Path -LiteralPath $backupExe) -and -not (Test-Path -LiteralPath $targetExe)) {
+    Move-Item -LiteralPath $backupExe -Destination $targetExe -Force -ErrorAction SilentlyContinue
+  }
+}
+
+Remove-Item -LiteralPath $selfScript -Force -ErrorAction SilentlyContinue
+`.trim();
+
+    fs.writeFileSync(scriptPath, '\uFEFF' + psScript, 'utf8');
+
+    const psPath = getPowerShellPath();
+    const updaterChild = spawn(
+      psPath,
+      ['-NoProfile', '-NoLogo', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', scriptPath],
+      { detached: true, stdio: 'ignore' }
+    );
+    updaterChild.unref();
+
+    setTimeout(() => {
+      try {
+        BrowserWindow.getAllWindows().forEach((w) => {
+          try { w.destroy(); } catch (e) {}
+        });
+        app.quit();
+        setTimeout(() => process.exit(0), 150);
+      } catch (e) {
+        process.exit(0);
+      }
+    }, 350);
+
+    return {
+      success: true,
+      targetPath: targetExe,
+      message: '포터블 파일 교체를 위해 앱을 종료하고 새 버전을 실행합니다.'
+    };
+  } catch (err) {
+    try { if (fs.existsSync(stagingPath)) fs.unlinkSync(stagingPath); } catch (e) {}
+    try { if (fs.existsSync(scriptPath)) fs.unlinkSync(scriptPath); } catch (e) {}
+    return {
+      success: false,
+      code: 'UPDATE_FAILED',
+      error: err?.message || '포터블 자동 업데이트 중 오류가 발생했습니다.'
+    };
+  }
 });
 
 ipcMain.handle('get-native-disk-info', async () => {
@@ -620,7 +871,7 @@ ipcMain.handle('save-file', async (event, { filename, content, folder }) => {
   try {
     let baseDir = app.getPath('desktop');
     if (folder === 'documents') {
-      baseDir = path.join(app.getPath('documents'), 'AhBiYout_Logs');
+      baseDir = path.join(app.getPath('documents'), 'AhBi_OS_Install_Date_Logs');
     } else if (folder && path.isAbsolute(folder)) {
       baseDir = folder;
     }
@@ -1038,7 +1289,7 @@ ipcMain.handle('execute-system-action', async (event, { action, payload }) => {
         try {
             $user = $container.Create("user", $name);
             if($pass) { $user.SetPassword($pass) }
-            $user.Put("Description", "Created by AhBiYout Helper");
+            $user.Put("Description", "Created by AhBi_OS_Install_Date");
             $user.Put("userFlags", 0x0200 -bor 0x10000);
             $user.SetInfo();
             $user.PasswordExpired = 0;

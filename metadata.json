@@ -2,6 +2,9 @@
   "name": "AhBi_OS_Install_Date",
   "description": "A high-performance Windows utility dedicated to changing OS installation date & time with real-time registry verification.",
   "developer": "AhBiYout",
+  "copyright": "AhBiYout",
+  "company": "(주)청운정보시스템 (cisnet.co.kr)",
+  "companyUrl": "https://www.cisnet.co.kr",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
