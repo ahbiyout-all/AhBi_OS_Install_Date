@@ -58,13 +58,6 @@ jobs:
             echo "- Vite Production Bundle (\`dist/\`): PASSED"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload Web Build Artifact
-        uses: actions/upload-artifact@v6
-        with:
-          name: ahbi-web-dist-${{ github.run_number }}
-          path: dist/
-          retention-days: 14
-
   verify-windows-native-build:
     name: Windows C++ Sidecar & Electron Build Check
     runs-on: windows-latest
@@ -143,7 +136,8 @@ jobs:
             $archive = Join-Path $env:TEMP "winCodeSign-2.6.0.7z"
             $url = "https://github.com/electron-userland/electron-builder-binaries/releases/download/winCodeSign-2.6.0/winCodeSign-2.6.0.7z"
             Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing
-            $sevenZip = (Get-Command 7z.exe -ErrorAction SilentlyContinue)?.Source
+            $cmd = Get-Command 7z.exe -ErrorAction SilentlyContinue
+            $sevenZip = if ($cmd) { $cmd.Source } else { $null }
             if (-not $sevenZip -and (Test-Path "C:\Program Files\7-Zip\7z.exe")) {
               $sevenZip = "C:\Program Files\7-Zip\7z.exe"
             }
@@ -157,27 +151,36 @@ jobs:
             Remove-Item $archive -Force -ErrorAction SilentlyContinue
           }
 
-      - name: Package Portable Smoke Build
+      - name: Build Standalone & Windows Installers
         shell: cmd
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
           if not exist modules mkdir modules
-          call npx electron-builder --config build-config-allinone.json
+          call npx electron-builder --config build-config-allinone.json --publish never
           if errorlevel 1 exit /b %errorlevel%
           if not exist "release\modules\allinone\AhBi_OS_Install_Date.exe" exit /b 1
-          copy /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "release\AhBi_OS_Install_Date-CI-Portable.exe"
+          copy /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
           if errorlevel 1 exit /b %errorlevel%
+          rd /S /Q "release\modules\allinone" >nul 2>&1
+          call npx electron-builder --win nsis portable --publish never
+          if errorlevel 1 exit /b %errorlevel%
+          if not exist "release\AhBi_OS_Install_Date-Setup.exe" exit /b 1
+          if not exist "release\AhBi_OS_Install_Date-Portable.exe" exit /b 1
 
       - name: Generate CI Checksums & Summary
         shell: bash
         run: |
           mkdir -p ci_artifacts
           cp -f bin/ahbiyout_core.exe ci_artifacts/
-          cp -f release/AhBi_OS_Install_Date-CI-Portable.exe ci_artifacts/
-          (cd ci_artifacts && sha256sum * > SHA256SUMS.txt)
+          cp -f release/AhBi_OS_Install_Date-Setup.exe ci_artifacts/
+          cp -f release/AhBi_OS_Install_Date-Portable.exe ci_artifacts/
+          test -s ci_artifacts/ahbiyout_core.exe
+          test -s ci_artifacts/AhBi_OS_Install_Date-Setup.exe
+          test -s ci_artifacts/AhBi_OS_Install_Date-Portable.exe
+          (cd ci_artifacts && sha256sum *.exe > SHA256SUMS.txt)
           {
-            echo "### Windows Native & Portable Build Summary"
+            echo "### Windows Native & Installer Build Summary"
             echo '```'
             cat ci_artifacts/SHA256SUMS.txt
             echo '```'

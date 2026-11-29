@@ -2,6 +2,8 @@ name: Build and Publish Windows Installer Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -41,11 +43,9 @@ jobs:
       - name: Install Node Dependencies
         run: npm ci
 
-      - name: Synchronize Version Consistency & Push Git Tag
+      - name: Synchronize Version Consistency
         id: sync_ver
         shell: bash
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ github.ref_type }}" = "tag" ]; then
             node scripts/sync_version.js "${{ github.ref_name }}"
@@ -55,13 +55,6 @@ jobs:
           TAG=$(node -e "const p=require('./package.json'); console.log('v'+p.version);")
           echo "VERSION_TAG=$TAG"
           echo "VERSION_TAG=$TAG" >> "$GITHUB_OUTPUT"
-
-          # Ensure git tag exists on remote so softprops/action-gh-release succeeds on workflow_dispatch or pushes
-          git config --global user.name "AhBiYout Release Bot"
-          git config --global user.email "redmoon@hanil.org"
-          git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git
-          git tag -f "$TAG"
-          git push origin "$TAG" --force || echo "Tag push completed or already exists"
 
       - name: Verify TypeScript & Electron Scripts
         run: |
@@ -130,7 +123,8 @@ jobs:
             $archive = Join-Path $env:TEMP "winCodeSign-2.6.0.7z"
             $url = "https://github.com/electron-userland/electron-builder-binaries/releases/download/winCodeSign-2.6.0/winCodeSign-2.6.0.7z"
             Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing
-            $sevenZip = (Get-Command 7z.exe -ErrorAction SilentlyContinue)?.Source
+            $cmd = Get-Command 7z.exe -ErrorAction SilentlyContinue
+            $sevenZip = if ($cmd) { $cmd.Source } else { $null }
             if (-not $sevenZip -and (Test-Path "C:\Program Files\7-Zip\7z.exe")) {
               $sevenZip = "C:\Program Files\7-Zip\7z.exe"
             }
@@ -150,7 +144,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
           if not exist modules mkdir modules
-          call npx electron-builder --config build-config-allinone.json
+          call npx electron-builder --config build-config-allinone.json --publish never
           if errorlevel 1 exit /b %errorlevel%
           if not exist "release\modules\allinone\AhBi_OS_Install_Date.exe" exit /b 1
           copy /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
@@ -161,9 +155,8 @@ jobs:
         shell: cmd
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          call npx electron-builder --win nsis portable
+          call npx electron-builder --win nsis portable --publish never
           if errorlevel 1 exit /b %errorlevel%
           if not exist "release\AhBi_OS_Install_Date-Setup.exe" exit /b 1
           if not exist "release\AhBi_OS_Install_Date-Portable.exe" exit /b 1
@@ -183,6 +176,9 @@ jobs:
           mkdir -p release_bundle
           cp -f "release/AhBi_OS_Install_Date-Setup-${VER_TAG}.exe" release_bundle/
           cp -f "release/AhBi_OS_Install_Date-Portable-${VER_TAG}.exe" release_bundle/
+
+          test -s "release_bundle/AhBi_OS_Install_Date-Setup-${VER_TAG}.exe"
+          test -s "release_bundle/AhBi_OS_Install_Date-Portable-${VER_TAG}.exe"
 
           (cd release_bundle && sha256sum *.exe > SHA256SUMS.txt)
 
@@ -276,14 +272,21 @@ jobs:
           name: ahbi-release-bundle-${{ needs.build-and-verify.outputs.version_tag }}
           path: release_bundle
 
+      - name: Verify Staged Release Binaries
+        run: |
+          ls -lh release_bundle
+          test -s release_bundle/AhBi_OS_Install_Date-Setup-${{ needs.build-and-verify.outputs.version_tag }}.exe
+          test -s release_bundle/AhBi_OS_Install_Date-Portable-${{ needs.build-and-verify.outputs.version_tag }}.exe
+
       - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.build-and-verify.outputs.version_tag }}
+          target_commitish: ${{ github.sha }}
           name: AhBi_OS_Install_Date ${{ needs.build-and-verify.outputs.version_tag }}
           body_path: release_bundle/RELEASE_CHANGELOG.md
           draft: false
-          prerelease: ${{ github.event.inputs.prerelease == 'true' || false }}
+          prerelease: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease == true }}
           files: |
             release_bundle/AhBi_OS_Install_Date-Setup-*.exe
             release_bundle/AhBi_OS_Install_Date-Portable-*.exe

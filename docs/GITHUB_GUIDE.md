@@ -34,9 +34,9 @@
 - **지원 대상**: Windows PC (`windows-latest`, x64) 전용
 - **모바일 타겟 제외 정책**: `AhBi_OS_Install_Date`는 Windows HKLM 레지스트리 전용 유틸리티이므로 Android(`APK`/`AAB`) 및 iOS(`IPA`) 빌드·배포 파이프라인을 포함하지 않습니다.
 - **CI 검증 워크플로 (`.github/workflows/ci.yml`)**:
-  - Node 24 네이티브 액션(`checkout@v5`, `setup-node@v5`, `upload-artifact@v6`) 및 네이티브 `vswhere.exe` + `vcvarsall.bat x64` 환경에서 `main` 브랜치 푸시·PR 및 수동 실행 시 TypeScript 타입 검사(`npm run lint`), 스크립트 구문 검사, Vite 프로덕션 빌드, MSVC C++17/UTF-8 사이드카 컴파일 및 포터블 스모크 빌드를 자동 검증하고 결과를 Actions 아티팩트와 실행 요약(`$GITHUB_STEP_SUMMARY`)으로 저장합니다.
+  - Node 24 네이티브 액션(`checkout@v5`, `setup-node@v5`, `upload-artifact@v6`) 및 네이티브 `vswhere.exe` + `vcvarsall.bat x64` 환경에서 `main` 브랜치 푸시·PR 및 수동 실행 시 TypeScript 타입 검사(`npm run lint`), 스크립트 구문 검사, Vite 프로덕션 빌드, MSVC C++17/UTF-8 사이드카 컴파일 및 Windows 설치/포터블 `.exe` 빌드를 자동 검증하고 `.exe` 산출물과 `SHA256SUMS.txt`를 아티팩트로 저장합니다.
 - **릴리즈 자동 빌드 및 결과 반영 (`.github/workflows/release.yml`)**:
-  - `v*.*.*` 태그 푸시 또는 수동 워크플로(`workflow_dispatch`) 실행 시 **1단계(`build-and-verify`)**에서 검증·빌드(`winCodeSign` 심볼릭 링크 예외 처리 포함)·SHA-256 해시 및 검증 리포트를 생성해 Actions 아티팩트로 업로드하고, **2단계(`publish-release`)**에서 해당 Actions 산출물을 내려받아 릴리즈 본문(실행 로그 링크·파일 크기·체크섬)과 함께 GitHub Release 자산으로 자동 게시합니다.
+  - `main` 브랜치 푸시, `v*.*.*` 태그 푸시 또는 수동 워크플로(`workflow_dispatch`) 실행 시 **1단계(`build-and-verify`)**에서 검증·빌드(`winCodeSign` 심볼릭 링크 예외 처리 및 `--publish never` 포함)·SHA-256 해시 및 검증 리포트를 생성해 Actions 아티팩트로 업로드하고, **2단계(`publish-release`)**에서 `.exe` 무결성을 확인한 뒤 `target_commitish` 기반으로 릴리즈 본문(실행 로그 링크·파일 크기·체크섬)과 함께 GitHub Release 자산으로 자동 게시합니다.
   - 최종 GitHub Release 첨부 자산: **Windows NSIS 설치 파일(`AhBi_OS_Install_Date-Setup-*.exe`)**, **포터블 파일(`AhBi_OS_Install_Date-Portable-*.exe`)**, **해시 검증 파일(`SHA256SUMS.txt`)**, **Actions 빌드 검증 리포트(`BUILD_VERIFICATION_REPORT.md`)**.
 
 ---

@@ -17,11 +17,12 @@
 - **리소스 경로 및 UTF-8 컴파일 플래그 통일** (`src/services/ahbiyout_core.rc`, `package.json`, `build.bat`, `build_cpp.bat`, `build_release.bat`):
   - `.rc` 아이콘 참조 경로를 프로젝트 루트(`../../icon.ico`)에 맞게 교정하고, `rc.exe /c 65001 /i .` 및 `cl.exe /std:c++17 /utf-8` 플래그를 일괄 적용했습니다.
 
-### 2. GitHub Actions Node 24 런타임 마이그레이션 및 Electron-Builder Windows 캐시 안정화
+### 2. GitHub Actions Node 24 런타임 마이그레이션, 자동 릴리즈 및 `.exe` 아티팩트 보장
 - **Node 20 지원 중단(Deprecation) 경고 제거** (`.github/workflows/ci.yml`, `.github/workflows/release.yml`):
   - `actions/checkout@v5`, `actions/setup-node@v5` (`node-version: 24`), `actions/upload-artifact@v6`, `actions/download-artifact@v8`, `softprops/action-gh-release@v3`로 전면 업그레이드하고, Node 20 기반 `ilammy/msvc-dev-cmd@v1`을 `vswhere.exe` + `vcvarsall.bat x64` 네이티브 PowerShell 설정으로 대체했습니다.
-- **Windows 패키징 안정성 보강**:
-  - `winCodeSign-2.6.0.7z` 압축 해제 시 macOS 심볼릭 링크(`darwin/*`)로 인해 `7za.exe`가 exit code 2로 중단되는 현상을 막기 위해 `-xr!darwin*` 사전 캐시 준비 단계를 추가하고, `cmd` 내 `call npx electron-builder` 호출 및 산출물 존재 검증을 강화했습니다.
+- **릴리즈 자동 생성 및 `.exe` 빌드 산출물 누락 방지** (`package.json`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`):
+  - `package.json`의 `win.artifactName` 충돌을 제거하고 `electron-builder` 호출에 `--publish never`를 명시하여 `Setup.exe` / `Portable.exe`가 누락 없이 생성되도록 수정했습니다.
+  - `winCodeSign-2.6.0.7z` macOS 심볼릭 링크 예외 처리(`-xr!darwin*`), CI 아티팩트의 Windows `.exe` 단독 포함 보장, 그리고 `main` 브랜치 푸시·`v*` 태그·수동 실행 모두에서 `target_commitish` 기반으로 GitHub Release를 자동 생성·갱신하도록 보완했습니다.
 
 ---
 
