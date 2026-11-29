@@ -5,11 +5,16 @@
  */
 
 #include "AhBiAccountSam.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <vector>
 #include <fstream>
 #include <sstream>
 #include <algorithm>
+#include <cstdio>
+#include <cstring>
 
 // Helper to check for regf registry hive header signature
 AHBI_API bool AhBiSam_VerifySamHiveIntegrity(const wchar_t* samFilePath) {
@@ -102,7 +107,7 @@ AHBI_API bool AhBiSam_UnlockOfflineAdministrator(const wchar_t* samFilePath, AhB
     for (size_t i = 0; i < buffer.size() - 256; ++i) {
         if (memcmp(buffer.data() + i, keyPattern, 8) == 0) {
             // Found RID 500 key cell! Search forward in proximity for the F value block (80 bytes structure)
-            size_t searchLimit = std::min(buffer.size() - 64, i + 1024);
+            size_t searchLimit = (std::min)(buffer.size() - 64, i + 1024);
             for (size_t j = i; j < searchLimit; ++j) {
                 // F value structure length is 0x50 or 0x48 (little endian at relative start)
                 // Offset 56 (0x38) within the F data contains Account Control Flags (bit 0 = disabled: 0x01)

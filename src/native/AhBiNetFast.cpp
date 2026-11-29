@@ -5,9 +5,14 @@
  */
 
 #include "AhBiNetFast.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
+#include <cstdio>
+#include <cstring>
 #include <sstream>
 #include <vector>
 #include <iomanip>

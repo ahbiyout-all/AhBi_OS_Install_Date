@@ -1,11 +1,11 @@
 #include <winver.h>
 
 #define IDI_APPICON 101
-IDI_APPICON ICON "icon.ico"
+IDI_APPICON ICON "../../icon.ico"
 
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION     1,2,1,0
-PRODUCTVERSION  1,2,1,0
+FILEVERSION     1,2,2,0
+PRODUCTVERSION  1,2,2,0
 FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
 FILEFLAGS       0x0L
 FILEOS          VOS_NT_WINDOWS32
@@ -18,26 +18,26 @@ BEGIN
         BEGIN
             VALUE "CompanyName",      "(주)청운정보시스템 (https://www.cisnet.co.kr)\0"
             VALUE "FileDescription",  "AhBi_OS_Install_Date C++ Native High-Privilege Sidecar Engine\0"
-            VALUE "FileVersion",      "1.2.1.0\0"
+            VALUE "FileVersion",      "1.2.2.0\0"
             VALUE "InternalName",     "ahbiyout_core\0"
             VALUE "LegalCopyright",   "Copyright (C) 1998-2026 AhBiYout. All rights reserved.\0"
             VALUE "LegalTrademarks",  "AhBi_OS_Install_Date(TM) . AhBiYout All rights reserved.\0"
             VALUE "OriginalFilename", "ahbiyout_core.exe\0"
             VALUE "ProductName",      "AhBi_OS_Install_Date\0"
-            VALUE "ProductVersion",   "1.2.1\0"
+            VALUE "ProductVersion",   "1.2.2\0"
             VALUE "Comments",         "AhBi_OS_Install_Date Registry Utility (Dev: AhBiYout, Company: cisnet.co.kr, Blog: https://ahbiyoutvibe.blogspot.com/)\0"
         END
         BLOCK "040904B0" // English (US) Unicode
         BEGIN
             VALUE "CompanyName",      "Cheongwoon Information System (https://www.cisnet.co.kr)\0"
             VALUE "FileDescription",  "AhBi_OS_Install_Date C++ Native High-Privilege Sidecar Engine\0"
-            VALUE "FileVersion",      "1.2.1.0\0"
+            VALUE "FileVersion",      "1.2.2.0\0"
             VALUE "InternalName",     "ahbiyout_core\0"
             VALUE "LegalCopyright",   "Copyright (C) 1998-2026 AhBiYout. All rights reserved.\0"
             VALUE "LegalTrademarks",  "AhBi_OS_Install_Date(TM) . AhBiYout All rights reserved.\0"
             VALUE "OriginalFilename", "ahbiyout_core.exe\0"
             VALUE "ProductName",      "AhBi_OS_Install_Date\0"
-            VALUE "ProductVersion",   "1.2.1\0"
+            VALUE "ProductVersion",   "1.2.2\0"
             VALUE "Comments",         "AhBi_OS_Install_Date Registry Utility (Dev: AhBiYout, Company: cisnet.co.kr, Blog: https://ahbiyoutvibe.blogspot.com/)\0"
         END
     END

@@ -5,6 +5,9 @@
  */
 
 #include "AhBiMemPurge.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <psapi.h>
 #include <tlhelp32.h>
@@ -14,6 +17,11 @@
 
 #pragma comment(lib, "psapi.lib")
 #pragma comment(lib, "advapi32.lib")
+
+#if !defined(_NTDEF_) && !defined(_WINTERNL_) && !defined(AHBI_NTSTATUS_DEFINED)
+#define AHBI_NTSTATUS_DEFINED
+typedef LONG NTSTATUS;
+#endif
 
 // NTAPI definitions for SystemMemoryListInformation
 typedef enum _SYSTEM_MEMORY_LIST_COMMAND {

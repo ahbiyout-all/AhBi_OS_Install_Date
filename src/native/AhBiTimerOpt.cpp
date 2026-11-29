@@ -111,8 +111,7 @@ AHBI_API bool AhBiTimer_DisableMmcss() {
     return true;
 }
 
-AHBI_API bool AhBiTimer_QueryResolution(ULONG* min100ns, ULONG* max100ns, ULONG* cur100ns) {
-    std::lock_guard<std::mutex> lock(g_timerMutex);
+static bool QueryResolutionInternal(ULONG* min100ns, ULONG* max100ns, ULONG* cur100ns) {
     EnsureNtFunctions();
     if (g_pNtQueryTimerResolution) {
         ULONG minR = 0, maxR = 0, curR = 0;
@@ -132,10 +131,15 @@ AHBI_API bool AhBiTimer_QueryResolution(ULONG* min100ns, ULONG* max100ns, ULONG*
     return true;
 }
 
+AHBI_API bool AhBiTimer_QueryResolution(ULONG* min100ns, ULONG* max100ns, ULONG* cur100ns) {
+    std::lock_guard<std::mutex> lock(g_timerMutex);
+    return QueryResolutionInternal(min100ns, max100ns, cur100ns);
+}
+
 AHBI_API const char* AhBiTimer_GetStatusJson() {
     std::lock_guard<std::mutex> lock(g_timerMutex);
     ULONG minR = 5000, maxR = 156250, curR = 156250;
-    AhBiTimer_QueryResolution(&minR, &maxR, &curR);
+    QueryResolutionInternal(&minR, &maxR, &curR);
 
     double minMs = (double)minR / 10000.0;
     double maxMs = (double)maxR / 10000.0;

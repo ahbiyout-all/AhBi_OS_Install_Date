@@ -5,6 +5,9 @@
  */
 
 #include "AhBiFileUnlock.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <psapi.h>
 #include <tlhelp32.h>
@@ -13,14 +16,26 @@
 #include <string>
 #include <mutex>
 #include <algorithm>
+#include <cstdlib>
+#include <cstring>
+#include <cwctype>
 
 #pragma comment(lib, "ntdll.lib")
 #pragma comment(lib, "kernel32.lib")
 #pragma comment(lib, "psapi.lib")
 
+#if !defined(_NTDEF_) && !defined(_WINTERNL_) && !defined(AHBI_NTSTATUS_DEFINED)
+#define AHBI_NTSTATUS_DEFINED
+typedef LONG NTSTATUS;
+#endif
+
 // NT definitions
+#ifndef STATUS_INFO_LENGTH_MISMATCH
 #define STATUS_INFO_LENGTH_MISMATCH ((NTSTATUS)0xC0000004L)
+#endif
+#ifndef STATUS_SUCCESS
 #define STATUS_SUCCESS ((NTSTATUS)0x00000000L)
+#endif
 
 typedef enum _SYSTEM_INFORMATION_CLASS_EX {
     SystemExtendedHandleInformation = 64

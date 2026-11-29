@@ -19,6 +19,11 @@
 #define AHBI_API extern "C"
 #endif
 
+#if !defined(_NTDEF_) && !defined(_WINTERNL_) && !defined(AHBI_NTSTATUS_DEFINED)
+#define AHBI_NTSTATUS_DEFINED
+typedef LONG NTSTATUS;
+#endif
+
 // Undocumented NTAPI definition for kernel timer resolution
 typedef NTSTATUS(NTAPI* pfnNtSetTimerResolution)(ULONG RequestedResolution, BOOLEAN Set, PULONG ActualResolution);
 typedef NTSTATUS(NTAPI* pfnNtQueryTimerResolution)(PULONG MinimumResolution, PULONG MaximumResolution, PULONG CurrentResolution);

@@ -5,10 +5,15 @@
  */
 
 #include "AhBiShareAcl.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <lm.h>
 #include <aclapi.h>
 #include <sddl.h>
+#include <cwchar>
+#include <cwctype>
 #include <sstream>
 #include <vector>
 

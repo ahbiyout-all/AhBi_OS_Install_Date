@@ -8,7 +8,7 @@
 ## 1. [작성 모드 (서식 있는 텍스트)]
 
 ### 📌 제목
-`[Windows 유틸리티] AhBi_OS_Install_Date v1.2.1 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구`
+`[Windows 유틸리티] AhBi_OS_Install_Date v1.2.2 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구`
 
 ---
 
@@ -26,9 +26,9 @@
 ---
 
 ### 🔄 업데이트
-- **최신 버전**: `v1.2.1` (배포일: 2026년 11월 28일)
+- **최신 버전**: `v1.2.2` (배포일: 2026년 11월 28일)
 - **이번 버전 주요 개선**:
-  - GitHub Actions 자동 검증(CI) 워크플로를 추가하고, 릴리즈 파이프라인의 빌드 결과·검증 리포트(`BUILD_VERIFICATION_REPORT.md`)·체크섬(`SHA256SUMS.txt`)이 GitHub Release 본문 및 자산에 자동 반영되도록 고도화했습니다.
+  - Windows MSVC C++ 네이티브 사이드카(`ahbiyout_core.exe`) 및 리소스(`.rc`) 컴파일 오류를 해결하고, 타이머 조회 뮤텍스 데드락 방지·Electron-Builder Windows 패키징 캐시 안정화 및 GitHub Actions Node 24 네이티브 파이프라인 전환을 완료했습니다.
 
 ---
 
@@ -44,14 +44,14 @@
 ### ⬇ 다운로드
 - **공식 GitHub Releases (Windows 설치 파일)**:  
   👉 [https://github.com/AhBiYout-all/AhBi_OS_Install_Date/releases/latest](https://github.com/AhBiYout-all/AhBi_OS_Install_Date/releases/latest)
-- **제공 파일**: `AhBi_OS_Install_Date-Setup-1.2.1.exe` (설치형) / `AhBi_OS_Install_Date-Portable-1.2.1.exe` (자동 업데이트 셀프 교체용 포터블)
+- **제공 파일**: `AhBi_OS_Install_Date-Setup-1.2.2.exe` (설치형) / `AhBi_OS_Install_Date-Portable-1.2.2.exe` (자동 업데이트 셀프 교체용 포터블)
 - **권장 실행 방법**: 레지스트리 `HKLM` 경로 수정을 위해 설치 및 실행 시 **관리자 권한**으로 실행해 주세요.
 
 ---
 
 ### ℹ 버전정보
 - **프로그램명**: `AhBi_OS_Install_Date`
-- **현재 버전**: **v1.2.1**
+- **현재 버전**: **v1.2.2**
 - **배포일**: 2026년 11월 28일
 - **지원 플랫폼**: Windows PC (x64) 전용 *(Android APK / iOS 미지원)*
 - **저작권**: © 1998-2026 AhBiYout. All Rights Reserved.
@@ -77,6 +77,7 @@
 ---
 
 ### 📜 전체 업데이트 (기능 개선 기록)
+- **v1.2.2**: Windows MSVC C++ 사이드카·리소스 컴파일 오류 수정, 타이머 조회 데드락 해소, Electron-Builder Windows 캐시 안정화 및 GitHub Actions Node 24 전환
 - **v1.2.1**: GitHub Actions CI 자동 검증 파이프라인 구축 및 빌드 결과·검증 리포트·SHA-256 체크섬 GitHub Release 자동 첨부
 - **v1.2.0**: 앱 실행 시 관리자 권한 자동 점검 및 비승격 상태 경고 배너·원클릭 UAC 재실행 컴포넌트 탑재
 - **v1.1.3**: 전체 프로젝트의 `AhBi_OS_Install_Date` 앱 명칭·버전 메타데이터·로그 경로 일관성 전면 정비 및 릴리즈 빌드 스크립트 연결 수정
@@ -109,7 +110,7 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
 
 ### 📌 제목 (Blogger 제목 입력란)
 ```text
-[Windows 유틸리티] AhBi_OS_Install_Date v1.2.1 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구
+[Windows 유틸리티] AhBi_OS_Install_Date v1.2.2 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구
 ```
 
 ### 🧩 본문 HTML (Blogger HTML 편집기 붙여넣기용)
@@ -145,9 +146,9 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
       2. 최신 업데이트 안내
     </h2>
     <div style="background-color: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 16px;">
-      <p style="margin: 0 0 8px 0;"><strong>최신 버전:</strong> <code>v1.2.1</code> (2026년 11월 28일 배포)</p>
+      <p style="margin: 0 0 8px 0;"><strong>최신 버전:</strong> <code>v1.2.2</code> (2026년 11월 28일 배포)</p>
       <ul style="margin: 0; padding-left: 20px;">
-        <li>GitHub Actions 자동 검증(CI) 파이프라인 구축 및 빌드 검증 리포트·SHA-256 체크섬 GitHub Release 자동 반영</li>
+        <li>Windows MSVC C++ 사이드카 및 리소스 컴파일 오류 수정, 타이머 뮤텍스 데드락 방지, Electron-Builder Windows 캐시 안정화 및 GitHub Actions Node 24 전환</li>
       </ul>
     </div>
   </section>
@@ -170,7 +171,7 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
     </h2>
     <div style="background-color: #0f172a; color: #f8fafc; border-radius: 12px; padding: 20px; text-align: center;">
       <p style="margin: 0 0 12px 0; font-size: 14px; color: #cbd5e1;">
-        공식 GitHub Releases에서 Windows 설치 파일(<code>AhBi_OS_Install_Date-Setup-1.2.1.exe</code>) 및 셀프 교체용 포터블 파일(<code>AhBi_OS_Install_Date-Portable-1.2.1.exe</code>)을 안전하게 내려받을 수 있습니다.
+        공식 GitHub Releases에서 Windows 설치 파일(<code>AhBi_OS_Install_Date-Setup-1.2.2.exe</code>) 및 셀프 교체용 포터블 파일(<code>AhBi_OS_Install_Date-Portable-1.2.2.exe</code>)을 안전하게 내려받을 수 있습니다.
       </p>
       <a href="https://github.com/AhBiYout-all/AhBi_OS_Install_Date/releases/latest" target="_blank" rel="noopener noreferrer"
          style="display: inline-block; background-color: #4f46e5; color: #ffffff; text-decoration: none; font-weight: 700; padding: 12px 24px; border-radius: 8px; font-size: 15px;">
@@ -195,7 +196,7 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
         </tr>
         <tr>
           <th style="text-align: left; padding: 10px 12px; background-color: #f1f5f9; border: 1px solid #e2e8f0;">현재 버전</th>
-          <td style="padding: 10px 12px; border: 1px solid #e2e8f0;"><strong>v1.2.1</strong></td>
+          <td style="padding: 10px 12px; border: 1px solid #e2e8f0;"><strong>v1.2.2</strong></td>
         </tr>
         <tr>
           <th style="text-align: left; padding: 10px 12px; background-color: #f1f5f9; border: 1px solid #e2e8f0;">배포일</th>
@@ -249,6 +250,7 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
       8. 전체 업데이트 (기능 개선 기록)
     </h2>
     <ul style="margin: 0; padding-left: 20px; font-size: 14px;">
+      <li><strong>v1.2.2:</strong> Windows MSVC C++ 사이드카·리소스 컴파일 오류 수정, 타이머 조회 데드락 해소, Electron-Builder Windows 캐시 안정화 및 GitHub Actions Node 24 전환</li>
       <li><strong>v1.2.1:</strong> GitHub Actions CI 자동 검증 파이프라인 구축 및 빌드 결과·검증 리포트·SHA-256 체크섬 GitHub Release 자동 첨부</li>
       <li><strong>v1.2.0:</strong> 앱 실행 시 관리자 권한 자동 점검 및 비승격 상태 경고 배너·원클릭 UAC 재실행 컴포넌트 탑재</li>
       <li><strong>v1.1.3:</strong> 전체 프로젝트의 AhBi_OS_Install_Date 앱 명칭·버전 메타데이터·로그 경로 일관성 전면 정비 및 릴리즈 빌드 스크립트 연결 수정</li>

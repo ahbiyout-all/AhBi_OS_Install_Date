@@ -5,9 +5,14 @@
  */
 
 #include "AhBiVssLite.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <shlobj.h>
 #include <shlwapi.h>
+#include <cwchar>
+#include <cwctype>
 #include <sstream>
 #include <vector>
 

@@ -1,3 +1,35 @@
+# 🛠 AhBi_OS_Install_Date v1.2.2 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.2.2 (MSVC C++ Sidecar Build Fix, Electron-Builder Cache Hardening & Node 24 Actions Migration)
+- **배포일**: 2026년 11월 28일
+- **구분**: 패치 (PATCH)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. Windows MSVC C++ 사이드카 및 네이티브 리소스 컴파일 오류 수정
+- **매크로/타입 충돌 및 헤더 누락 해결** (`src/native/AhBiAccountSam.cpp`, `src/native/AhBiTimerOpt.h`, `src/native/AhBiMemPurge.cpp`, `src/native/AhBiFileUnlock.cpp`, `src/native/AhBiCpuTopology.cpp`, `src/native/AhBiNetFast.cpp`, `src/native/AhBiDiskRaw.cpp`, `src/native/AhBiShareAcl.cpp`, `src/native/AhBiVssLite.cpp`, `src/services/ahbiyout-core.cpp`):
+  - `<windows.h>`의 `min`/`max` 매크로 충돌을 방지하기 위해 `NOMINMAX` 및 `(std::min)` 괄호 처리를 적용했습니다.
+  - `<windows.h>`만 포함할 때 발생하던 `NTSTATUS` 미정의 오류를 보완하고, 표준 C/C++ 헤더(`<cstdio>`, `<cstdlib>`, `<cstring>`, `<cwchar>`, `<cwctype>`) 포함을 명시화했습니다.
+  - `AhBiTimerOpt.cpp`에서 `AhBiTimer_GetStatusJson()`이 동일 비재귀 뮤텍스를 중복 잠그던 자가 데드락 위험을 내부 헬퍼 분리로 해소했습니다.
+- **리소스 경로 및 UTF-8 컴파일 플래그 통일** (`src/services/ahbiyout_core.rc`, `package.json`, `build.bat`, `build_cpp.bat`, `build_release.bat`):
+  - `.rc` 아이콘 참조 경로를 프로젝트 루트(`../../icon.ico`)에 맞게 교정하고, `rc.exe /c 65001 /i .` 및 `cl.exe /std:c++17 /utf-8` 플래그를 일괄 적용했습니다.
+
+### 2. GitHub Actions Node 24 런타임 마이그레이션 및 Electron-Builder Windows 캐시 안정화
+- **Node 20 지원 중단(Deprecation) 경고 제거** (`.github/workflows/ci.yml`, `.github/workflows/release.yml`):
+  - `actions/checkout@v5`, `actions/setup-node@v5` (`node-version: 24`), `actions/upload-artifact@v6`, `actions/download-artifact@v8`, `softprops/action-gh-release@v3`로 전면 업그레이드하고, Node 20 기반 `ilammy/msvc-dev-cmd@v1`을 `vswhere.exe` + `vcvarsall.bat x64` 네이티브 PowerShell 설정으로 대체했습니다.
+- **Windows 패키징 안정성 보강**:
+  - `winCodeSign-2.6.0.7z` 압축 해제 시 macOS 심볼릭 링크(`darwin/*`)로 인해 `7za.exe`가 exit code 2로 중단되는 현상을 막기 위해 `-xr!darwin*` 사전 캐시 준비 단계를 추가하고, `cmd` 내 `call npx electron-builder` 호출 및 산출물 존재 검증을 강화했습니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `package-lock.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src/services/ahbiyout_core.rc`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_sync.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.2.2`)
+
+---
+
 # 🛠 AhBi_OS_Install_Date v1.2.1 패치 노트 (Patch Notes)
 
 ## 📅 패치 개요

@@ -5,8 +5,12 @@
  */
 
 #include "AhBiCpuTopology.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <powrprof.h>
+#include <cstring>
 #include <sstream>
 #include <string>
 #include <vector>

@@ -5,8 +5,12 @@
  */
 
 #include "AhBiDiskRaw.h"
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <winioctl.h>
+#include <cstring>
 #include <sstream>
 #include <vector>
 #include <iomanip>

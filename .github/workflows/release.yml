@@ -28,14 +28,14 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: 'npm'
 
       - name: Install Node Dependencies
@@ -66,8 +66,39 @@ jobs:
         env:
           VITE_PORT: 3000
 
-      - name: Setup Developer Command Prompt (MSVC)
-        uses: ilammy/msvc-dev-cmd@v1
+      - name: Setup MSVC x64 Environment (vcvarsall)
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (-not (Test-Path $vswhere)) {
+            throw "vswhere.exe not found at $vswhere"
+          }
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vsPath) {
+            throw "Visual Studio with MSVC x64 C++ tools not found"
+          }
+          $vcvars = Join-Path $vsPath "VC\Auxiliary\Build\vcvarsall.bat"
+          if (-not (Test-Path $vcvars)) {
+            throw "vcvarsall.bat not found at $vcvars"
+          }
+          $before = @{}
+          cmd /c set | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') { $before[$matches[1]] = $matches[2] }
+          }
+          $afterLines = cmd /c "`"$vcvars`" x64 >nul && set"
+          if ($LASTEXITCODE -ne 0) {
+            throw "vcvarsall.bat x64 failed with exit code $LASTEXITCODE"
+          }
+          $afterLines | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') {
+              $k = $matches[1]; $v = $matches[2]
+              if (-not $before.ContainsKey($k) -or $before[$k] -ne $v) {
+                if ($v -notmatch "[\r\n]") {
+                  Add-Content -Path $env:GITHUB_ENV -Value "$k=$v"
+                }
+              }
+            }
+          }
 
       - name: Compile C++ Sidecar Binary (ahbiyout_core.exe)
         shell: cmd
@@ -75,33 +106,62 @@ jobs:
           if not exist bin mkdir bin
           set "RES_OPT="
           if exist "src\services\ahbiyout_core.rc" (
-            rc.exe /nologo /fo ahbiyout_core.res src\services\ahbiyout_core.rc
+            rc.exe /nologo /c 65001 /i . /fo ahbiyout_core.res src\services\ahbiyout_core.rc || exit /b 1
             if exist "ahbiyout_core.res" set "RES_OPT=ahbiyout_core.res"
           )
-          cl.exe /O2 /EHsc /Fe:bin\ahbiyout_core.exe src/services/ahbiyout-core.cpp src/native/AhBiTimerOpt.cpp src/native/AhBiShareAcl.cpp src/native/AhBiHiveMount.cpp src/native/AhBiDiskRaw.cpp src/native/AhBiVssLite.cpp src/native/AhBiNetFast.cpp src/native/AhBiAccountSam.cpp src/native/AhBiBcdBoot.cpp src/native/AhBiMemPurge.cpp src/native/AhBiFileUnlock.cpp src/native/AhBiCpuTopology.cpp src/native/AhBiScmOpt.cpp src/native/AhBiEvtClean.cpp src/native/AhBiAudioOpt.cpp src/native/AhBiSysRestore.cpp src/native/AhBiGpuOpt.cpp src/native/AhBiAutoRun.cpp %RES_OPT% Advapi32.lib Netapi32.lib User32.lib Shell32.lib Winmm.lib Avrt.lib Ole32.lib Uuid.lib Ws2_32.lib Iphlpapi.lib Shlwapi.lib Psapi.lib Powrprof.lib Dxgi.lib Version.lib
+          cl.exe /nologo /std:c++17 /utf-8 /O2 /EHsc /Fe:bin\ahbiyout_core.exe src/services/ahbiyout-core.cpp src/native/AhBiTimerOpt.cpp src/native/AhBiShareAcl.cpp src/native/AhBiHiveMount.cpp src/native/AhBiDiskRaw.cpp src/native/AhBiVssLite.cpp src/native/AhBiNetFast.cpp src/native/AhBiAccountSam.cpp src/native/AhBiBcdBoot.cpp src/native/AhBiMemPurge.cpp src/native/AhBiFileUnlock.cpp src/native/AhBiCpuTopology.cpp src/native/AhBiScmOpt.cpp src/native/AhBiEvtClean.cpp src/native/AhBiAudioOpt.cpp src/native/AhBiSysRestore.cpp src/native/AhBiGpuOpt.cpp src/native/AhBiAutoRun.cpp %RES_OPT% Advapi32.lib Netapi32.lib User32.lib Shell32.lib Winmm.lib Avrt.lib Ole32.lib Uuid.lib Ws2_32.lib Iphlpapi.lib Shlwapi.lib Psapi.lib Powrprof.lib Dxgi.lib Version.lib || exit /b 1
+          if not exist "bin\ahbiyout_core.exe" exit /b 1
+
+      - name: Prepare Electron-Builder Windows Tools Cache
+        shell: pwsh
+        run: |
+          $cacheDir = Join-Path $env:LOCALAPPDATA "electron-builder\Cache\winCodeSign\winCodeSign-2.6.0"
+          if (-not (Test-Path (Join-Path $cacheDir "rcedit-x64.exe"))) {
+            New-Item -ItemType Directory -Force -Path $cacheDir | Out-Null
+            $archive = Join-Path $env:TEMP "winCodeSign-2.6.0.7z"
+            $url = "https://github.com/electron-userland/electron-builder-binaries/releases/download/winCodeSign-2.6.0/winCodeSign-2.6.0.7z"
+            Invoke-WebRequest -Uri $url -OutFile $archive -UseBasicParsing
+            $sevenZip = (Get-Command 7z.exe -ErrorAction SilentlyContinue)?.Source
+            if (-not $sevenZip -and (Test-Path "C:\Program Files\7-Zip\7z.exe")) {
+              $sevenZip = "C:\Program Files\7-Zip\7z.exe"
+            }
+            if (-not $sevenZip) {
+              throw "7z.exe not found to pre-extract winCodeSign-2.6.0.7z"
+            }
+            & $sevenZip x "$archive" "-o$cacheDir" "-xr!darwin*" -y | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+              throw "7z.exe extraction failed with exit code $LASTEXITCODE"
+            }
+            Remove-Item $archive -Force -ErrorAction SilentlyContinue
+          }
 
       - name: Build Standalone Module Binary (modules\AhBi_OS_Install_Date.exe)
         shell: cmd
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
           if not exist modules mkdir modules
-          npx electron-builder --config build-config-allinone.json
-          if exist "release\modules\allinone\AhBi_OS_Install_Date.exe" (
-            copy /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
-            rd /S /Q "release\modules\allinone" >nul 2>&1
-          )
+          call npx electron-builder --config build-config-allinone.json
+          if errorlevel 1 exit /b %errorlevel%
+          if not exist "release\modules\allinone\AhBi_OS_Install_Date.exe" exit /b 1
+          copy /Y "release\modules\allinone\AhBi_OS_Install_Date.exe" "modules\AhBi_OS_Install_Date.exe" >nul
+          if errorlevel 1 exit /b %errorlevel%
+          rd /S /Q "release\modules\allinone" >nul 2>&1
 
       - name: Build Windows Installer & Portable Binary
         shell: cmd
-        run: |
-          npx electron-builder --win nsis portable
-          if exist "release\AhBi_OS_Install_Date-Setup.exe" (
-            move /Y "release\AhBi_OS_Install_Date-Setup.exe" "release\AhBi_OS_Install_Date-Setup-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
-          )
-          if exist "release\AhBi_OS_Install_Date-Portable.exe" (
-            move /Y "release\AhBi_OS_Install_Date-Portable.exe" "release\AhBi_OS_Install_Date-Portable-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
-          )
         env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          call npx electron-builder --win nsis portable
+          if errorlevel 1 exit /b %errorlevel%
+          if not exist "release\AhBi_OS_Install_Date-Setup.exe" exit /b 1
+          if not exist "release\AhBi_OS_Install_Date-Portable.exe" exit /b 1
+          move /Y "release\AhBi_OS_Install_Date-Setup.exe" "release\AhBi_OS_Install_Date-Setup-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
+          if errorlevel 1 exit /b %errorlevel%
+          move /Y "release\AhBi_OS_Install_Date-Portable.exe" "release\AhBi_OS_Install_Date-Portable-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
+          if errorlevel 1 exit /b %errorlevel%
 
       - name: Stage Action Results, Checksums & Verification Report
         shell: bash
@@ -189,7 +249,7 @@ jobs:
           cat release_bundle/BUILD_VERIFICATION_REPORT.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload GitHub Actions Release Bundle Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ahbi-release-bundle-${{ steps.sync_ver.outputs.VERSION_TAG }}
           path: release_bundle/
@@ -202,13 +262,13 @@ jobs:
 
     steps:
       - name: Download Verified Release Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ahbi-release-bundle-${{ needs.build-and-verify.outputs.version_tag }}
           path: release_bundle
 
       - name: Create or Update GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.build-and-verify.outputs.version_tag }}
           name: AhBi_OS_Install_Date ${{ needs.build-and-verify.outputs.version_tag }}
