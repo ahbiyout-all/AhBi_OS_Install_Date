@@ -68,7 +68,7 @@ jobs:
           else
             node scripts/sync_version.js
           fi
-          CLEAN=$(node -e "const p=require('./package.json'); console.log(p.version);")
+          CLEAN=$(node -e "process.stdout.write(String(require('./package.json').version).replace(/^v/i, '').trim())" | tr -d '\r\n')
           TAG="v$CLEAN"
           echo "VERSION_TAG=$TAG"
           echo "VERSION_TAG=$TAG" >> "$GITHUB_OUTPUT"
