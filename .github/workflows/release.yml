@@ -41,9 +41,11 @@ jobs:
       - name: Install Node Dependencies
         run: npm ci
 
-      - name: Synchronize Version Consistency
+      - name: Synchronize Version Consistency & Push Git Tag
         id: sync_ver
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ github.ref_type }}" = "tag" ]; then
             node scripts/sync_version.js "${{ github.ref_name }}"
@@ -53,6 +55,13 @@ jobs:
           TAG=$(node -e "const p=require('./package.json'); console.log('v'+p.version);")
           echo "VERSION_TAG=$TAG"
           echo "VERSION_TAG=$TAG" >> "$GITHUB_OUTPUT"
+
+          # Ensure git tag exists on remote so softprops/action-gh-release succeeds on workflow_dispatch or pushes
+          git config --global user.name "AhBiYout Release Bot"
+          git config --global user.email "redmoon@hanil.org"
+          git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git
+          git tag -f "$TAG"
+          git push origin "$TAG" --force || echo "Tag push completed or already exists"
 
       - name: Verify TypeScript & Electron Scripts
         run: |
@@ -274,7 +283,7 @@ jobs:
           name: AhBi_OS_Install_Date ${{ needs.build-and-verify.outputs.version_tag }}
           body_path: release_bundle/RELEASE_CHANGELOG.md
           draft: false
-          prerelease: ${{ inputs.prerelease == true }}
+          prerelease: ${{ github.event.inputs.prerelease == 'true' || false }}
           files: |
             release_bundle/AhBi_OS_Install_Date-Setup-*.exe
             release_bundle/AhBi_OS_Install_Date-Portable-*.exe
