@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 html {
-    font-size: 120%;
+    font-size: 100%;
 }
 
 @theme {
@@ -16,10 +16,11 @@ html {
 body {
     font-family: var(--font-family);
     font-weight: 500;
-    transition: background-color 0.5s ease, color 0.5s ease;
+    transition: background-color 0.3s ease, color 0.3s ease;
     margin: 0;
     padding: 0;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     -webkit-font-smoothing: antialiased;
 }
 

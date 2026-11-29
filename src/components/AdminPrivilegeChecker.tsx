@@ -90,42 +90,44 @@ export const AdminPrivilegeChecker: React.FC<AdminPrivilegeCheckerProps> = ({
     <div
       role="alert"
       aria-live="polite"
-      className={`w-full max-w-2xl mb-4 rounded-2xl border p-4 transition-colors ${
+      className={`w-full max-w-3xl mb-2 rounded-xl border px-3.5 py-2 transition-colors ${
         isLight
           ? 'bg-amber-50 border-amber-300 text-amber-950 shadow-sm'
           : 'bg-amber-950/45 border-amber-500/40 text-amber-100'
       }`}
     >
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div className="flex items-start gap-3 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-start sm:items-center gap-2.5 min-w-0">
           <div
-            className={`p-2 rounded-xl shrink-0 mt-0.5 ${
+            className={`p-1.5 rounded-lg shrink-0 ${
               isLight ? 'bg-amber-100 text-amber-700' : 'bg-amber-500/15 text-amber-300'
             }`}
           >
-            <ShieldAlert className="w-5 h-5" />
+            <ShieldAlert className="w-4 h-4" />
           </div>
 
-          <div className="space-y-1 min-w-0">
-            <h3
-              className={`text-sm font-bold leading-snug ${
-                isLight ? 'text-amber-950' : 'text-amber-200'
-              }`}
-            >
-              {lang === 'KO' ? '관리자 권한이 필요합니다' : 'Administrator Privileges Required'}
-            </h3>
-            <p
-              className={`text-xs leading-relaxed ${
-                isLight ? 'text-amber-900/90' : 'text-amber-100/85'
-              }`}
-            >
-              {lang === 'KO'
-                ? 'HKLM 시스템 레지스트리(InstallDate / InstallTime)를 변경하려면 관리자 권한이 필요합니다. 일반 권한으로 실행 중이므로 레지스트리 쓰기가 거부될 수 있습니다.'
-                : 'Elevated Administrator privileges are required to modify HKLM registry keys (InstallDate / InstallTime). Registry writes may fail under standard permissions.'}
-            </p>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <h3
+                className={`text-xs font-bold leading-snug ${
+                  isLight ? 'text-amber-950' : 'text-amber-200'
+                }`}
+              >
+                {lang === 'KO' ? '관리자 권한 필요' : 'Administrator Privileges Required'}
+              </h3>
+              <p
+                className={`text-[11px] leading-snug ${
+                  isLight ? 'text-amber-900/90' : 'text-amber-100/85'
+                }`}
+              >
+                {lang === 'KO'
+                  ? 'HKLM 레지스트리(InstallDate / InstallTime) 쓰기를 위해 관리자 권한으로 실행해 주세요.'
+                  : 'Elevated Administrator rights are required to write HKLM registry keys.'}
+              </p>
+            </div>
             {elevateError && (
               <p
-                className={`text-[11px] font-medium pt-1 ${
+                className={`text-[11px] font-medium pt-0.5 ${
                   isLight ? 'text-red-700' : 'text-red-300'
                 }`}
               >
@@ -135,18 +137,18 @@ export const AdminPrivilegeChecker: React.FC<AdminPrivilegeCheckerProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 sm:pt-0.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={checkPrivilege}
             disabled={isChecking || isElevating}
-            className={`min-h-[40px] px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+            className={`min-h-[34px] px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
               isLight
                 ? 'bg-white hover:bg-amber-100/70 text-amber-900 border-amber-300'
                 : 'bg-slate-900/70 hover:bg-slate-800 text-amber-200 border-amber-500/30'
             }`}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isChecking ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3 h-3 ${isChecking ? 'animate-spin' : ''}`} />
             <span>{lang === 'KO' ? '다시 확인' : 'Re-check'}</span>
           </button>
 
@@ -154,21 +156,21 @@ export const AdminPrivilegeChecker: React.FC<AdminPrivilegeCheckerProps> = ({
             type="button"
             onClick={handleRestartAsAdmin}
             disabled={isElevating || isChecking}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors shadow-sm cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            className="min-h-[34px] px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold flex items-center justify-center gap-1 whitespace-nowrap shrink-0 transition-colors shadow-sm cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
             {isElevating ? (
-              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              <RefreshCw className="w-3 h-3 animate-spin" />
             ) : (
-              <ShieldCheck className="w-3.5 h-3.5" />
+              <ShieldCheck className="w-3 h-3" />
             )}
             <span>
               {isElevating
                 ? lang === 'KO'
-                  ? '권한 요청 중...'
+                  ? '승격 중...'
                   : 'Elevating...'
                 : lang === 'KO'
-                  ? '관리자 권한으로 재실행'
-                  : 'Restart as Admin'}
+                  ? '관리자 재실행'
+                  : 'Restart Admin'}
             </span>
           </button>
         </div>

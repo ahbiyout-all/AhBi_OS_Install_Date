@@ -78,6 +78,18 @@ goto PIPELINE_ERROR_EXIT
 :STEP4_OK
 echo [OK] Step 4 succeeded.
 
+:: STEP 5 (OPTIONAL): Lightweight Tauri WebView2 Single-EXE (~4-6 MB)
+where cargo >nul 2>&1
+if %ERRORLEVEL% EQU 0 (
+    echo.
+    echo =======================================================================
+    echo [*] [STEP 5/5] Invoking Lightweight Lite Pipeline (build_lite.bat)...
+    echo =======================================================================
+    call build_lite.bat
+) else (
+    echo [INFO] Rust/Cargo not detected. Skipping optional Lightweight Lite binary.
+)
+
 :: SUMMARY & AUTO-EXPLORER
 echo.
 echo =======================================================================
@@ -88,6 +100,7 @@ if not exist "release\installer" mkdir "release\installer"
 if not exist "release\modules" mkdir "release\modules"
 if not exist "release\bin" mkdir "release\bin"
 if not exist "release\web" mkdir "release\web"
+if not exist "release\lite" mkdir "release\lite"
 
 if exist "dist" xcopy /E /I /Y "dist" "release\web" >nul 2>&1
 
@@ -100,6 +113,8 @@ echo.
 echo     release\
 echo     ├── installer\ (Windows Setup and Portable Installers)
 if exist "release\installer" for %%I in (release\installer\*.exe) do echo     │   ├── %%~nxI
+echo     ├── lite\      (Lightweight Tauri WebView2 Single EXE ~4-6 MB)
+if exist "release\lite" for %%L in (release\lite\*.exe) do echo     │   ├── %%~nxL
 echo     ├── modules\ (Standalone Executable - Single Canonical Binary)
 if exist "release\modules\AhBi_OS_Install_Date.exe" echo     │   └── AhBi_OS_Install_Date.exe
 echo     ├── bin\ (Native C++ Sidecar Engine - Single Canonical Binary)

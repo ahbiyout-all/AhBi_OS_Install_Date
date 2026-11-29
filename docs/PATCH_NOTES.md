@@ -1,3 +1,60 @@
+# 🛠 AhBi_OS_Install_Date v1.3.0 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.3.0 (Lightweight Lite Edition — Compact Single-File Tauri WebView2 Binary)
+- **배포일**: 2026년 11월 29일
+- **구분**: 마이너 (MINOR)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. 초경량 라이트 에디션(`AhBi_OS_Install_Date-Lite`) 추가 생성 (`src-tauri/`, `build_lite.bat`, `package.json`)
+- **95% 이상 용량 절감된 Windows 단일 실행 파일 추가**:
+  - 기존 Chromium 내장 Electron 버전(`Setup` / `Portable`)과 별도로, Windows 기본 Edge WebView2 및 Rust 기반 Tauri v2 백엔드(`opt-level = "z"`, `lto = true`, `strip = true`, `panic = "abort"`)로 빌드되는 **초경량 단일 실행 파일(`AhBi_OS_Install_Date-Lite-v1.3.0.exe`, 약 4~6 MB)** 을 추가했습니다.
+  - `src-tauri/capabilities/default.json` 권한 프로파일을 추가하고, 창 크기를 한 화면 최적화 규격(`1024×768`, 최소 `800×600`, 화면 중앙 정렬)에 맞췄으며, `whoami /groups` 무결성 SID 보조 판별과 최신 C++ 사이드카(`ahbiyout_core.exe`) 자동 동기화를 적용했습니다.
+- **로컬 빌드 및 GitHub Actions·릴리즈 파이프라인 통합** (`build_lite.bat`, `build.bat`, `build_all.bat`, `build_release.bat`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`):
+  - `npm run build:lite` 및 `build_lite.bat` 단독 빌드를 신설하고, `build.bat` `[6]`번 메뉴 및 `build_all.bat` / `build_release.bat`에 라이트 에디션 빌드를 편입했습니다.
+  - GitHub Actions CI 및 Release 워크플로가 `AhBi_OS_Install_Date-Lite-v1.3.0.exe`를 자동 컴파일해 SHA-256 체크섬·파일 크기 비교 리포트와 함께 GitHub Release에 함께 게시합니다.
+
+### 2. 라이트 에디션 전용 셀프 교체 자동 업데이트 분기 (`src/services/gitHubUpdaterService.ts`, `src/components/GitHubUpdateModal.tsx`, `src/App.tsx`)
+- **에디션별 자산 자동 매칭**: 라이트(`Tauri`) 런타임에서 실행 시 GitHub Releases의 `Lite` 바이너리(`AhBi_OS_Install_Date-Lite-*.exe`)를 우선 선택해 가벼운 용량 그대로 셀프 교체 업데이트를 수행하며, 기존 Electron 포터블은 `Portable` 자산을 유지합니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `package-lock.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src/services/ahbiyout_core.rc`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_sync.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.3.0`)
+
+---
+
+# 🛠 AhBi_OS_Install_Date v1.2.3 패치 노트 (Patch Notes)
+
+## 📅 패치 개요
+- **버전**: v1.2.3 (Single-Screen Vertical Layout Compaction & Frost Ice Light Contrast Polish)
+- **배포일**: 2026년 11월 29일
+- **구분**: 패치 (PATCH)
+
+---
+
+## 🔍 핵심 변경 사항 (Key Changes)
+
+### 1. 한 화면 수용을 위한 세로 간격 최적화 및 2열 레이아웃 재구성 (`src/App.tsx`, `src/components/AdminPrivilegeChecker.tsx`, `src/index.css`)
+- **루트 스케일 정상화 및 스크롤 안전성 확보** (`src/index.css`):
+  - 전역 `html { font-size: 120%; }`로 인해 모든 여백과 텍스트가 20% 과대 확대되던 현상을 `100%` 표준 배율로 복원하고, `body` 세로 축을 `overflow-y: auto`로 전환해 최소 창 크기(`800×600`)에서도 UI 잘림이 없도록 개선했습니다.
+- **콘솔·프리셋·프리뷰 공간 압축 배치** (`src/App.tsx`, `src/components/AdminPrivilegeChecker.tsx`):
+  - 메인 컨테이너 폭을 `max-w-3xl`로 확장하고 패딩·행 간격을 전반적으로 압축했습니다.
+  - 날짜·시간 입력창과 **설정 예정 일시 프리뷰**를 2열(`12-column` 그리드)로 나란히 배치하고, **날짜 프리셋**(`1개월 전`~`1년 전`)과 **시간 프리셋**(`09:00`~`18:00`)을 좌우 1행으로 통합했습니다.
+  - 관리자 권한 경고 배너(`AdminPrivilegeChecker`)와 하단 제작자·공식 채널 푸터를 각각 1행 배너 및 3열×2행 컴팩트 패널로 재구성해 기본 창(`1024×768`) 한 화면에 모든 요소가 스크롤 없이 수용됩니다.
+- **라이트 테마(`Frost Ice`) 대비 보완** (`src/App.tsx`, `src/components/AdminPrivilegeChecker.tsx`):
+  - 헤더 버튼, 카드 본문, 입력 필드, 프리셋 버튼, 상태 배너 및 하단 푸터 전반에 라이트/다크 테마 분기 색상을 일관되게 적용했습니다.
+
+---
+
+## 📋 버전 동기화 체계 (Single Source of Truth)
+- `package.json`, `package-lock.json`, `public/config.json`, `public/module-manifest.json`, `src/services/gitHubUpdaterService.ts`, `src/services/ahbiyout_core.rc`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `installer.nsh`, `install.bat`, `build*.bat`, `github_sync.bat`, `docs/PATCH_NOTES.md`, `docs/GOOGLE_BLOGGER_POST.md`, `docs/GITHUB_GUIDE.md` (`v1.2.3`)
+
+---
+
 # 🛠 AhBi_OS_Install_Date v1.2.2 패치 노트 (Patch Notes)
 
 ## 📅 패치 개요

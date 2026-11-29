@@ -56,7 +56,7 @@ export const GITHUB_REPO_CONFIG = {
 };
 
 // Current App Version (Synced with package.json SSoT)
-export const CURRENT_APP_VERSION = '1.2.2';
+export const CURRENT_APP_VERSION = '1.3.0';
 
 class GitHubUpdaterService {
   private cacheKey = 'ahbi_github_update_cache';
@@ -95,12 +95,29 @@ class GitHubUpdaterService {
     safeStorage.setItem(this.dismissedKey, version.replace(/^v/i, ''));
   }
 
-  public getPortableAsset(releaseInfo: GitHubReleaseInfo | null): GitHubAsset | null {
+  private isTauriRuntime(): boolean {
+    return typeof window !== 'undefined' && (window as any).__TAURI_INTERNALS__ !== undefined;
+  }
+
+  public getPortableAsset(releaseInfo: GitHubReleaseInfo | null, preferLite?: boolean): GitHubAsset | null {
     if (!releaseInfo) return null;
     const assets = Array.isArray(releaseInfo.assets) ? releaseInfo.assets : [];
+    const useLite = preferLite ?? this.isTauriRuntime();
+
+    if (useLite) {
+      return (
+        assets.find(a => /lite.*\.exe$/i.test(a.name) && !/setup/i.test(a.name)) ||
+        assets.find(a => /portable.*\.exe$/i.test(a.name)) ||
+        assets.find(a => /\.exe$/i.test(a.name) && !/setup/i.test(a.name)) ||
+        assets.find(a => /\.exe$/i.test(a.name)) ||
+        null
+      );
+    }
+
     return (
+      assets.find(a => /portable.*\.exe$/i.test(a.name) && !/lite/i.test(a.name)) ||
       assets.find(a => /portable.*\.exe$/i.test(a.name)) ||
-      assets.find(a => /\.exe$/i.test(a.name) && !/setup/i.test(a.name)) ||
+      assets.find(a => /\.exe$/i.test(a.name) && !/setup/i.test(a.name) && !/lite/i.test(a.name)) ||
       assets.find(a => /\.exe$/i.test(a.name)) ||
       null
     );
@@ -110,6 +127,7 @@ class GitHubUpdaterService {
     if (!releaseInfo) return GITHUB_REPO_CONFIG.releasesUrl;
     const assets = Array.isArray(releaseInfo.assets) ? releaseInfo.assets : [];
     const setupAsset =
+      assets.find(a => /setup.*\.exe$/i.test(a.name) && !/lite/i.test(a.name)) ||
       assets.find(a => /setup.*\.exe$/i.test(a.name)) ||
       assets.find(a => /\.exe$/i.test(a.name));
     return setupAsset?.browser_download_url || releaseInfo.html_url || GITHUB_REPO_CONFIG.releasesUrl;

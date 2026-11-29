@@ -8,7 +8,7 @@
 ## 1. [작성 모드 (서식 있는 텍스트)]
 
 ### 📌 제목
-`[Windows 유틸리티] AhBi_OS_Install_Date v1.2.2 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구`
+`[Windows 유틸리티] AhBi_OS_Install_Date v1.3.0 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구`
 
 ---
 
@@ -26,9 +26,9 @@
 ---
 
 ### 🔄 업데이트
-- **최신 버전**: `v1.2.2` (배포일: 2026년 11월 28일)
+- **최신 버전**: `v1.3.0` (배포일: 2026년 11월 29일)
 - **이번 버전 주요 개선**:
-  - Windows MSVC C++ 네이티브 사이드카(`ahbiyout_core.exe`) 및 리소스(`.rc`) 컴파일 오류를 해결하고, 타이머 조회 뮤텍스 데드락 방지·Electron-Builder Windows 패키징 캐시 안정화 및 GitHub Actions Node 24 네이티브 파이프라인 전환을 완료했습니다.
+  - Windows 기본 Edge WebView2와 Rust/Tauri v2 기반으로 용량을 대폭 줄인 **초경량 단일 실행 버전(`AhBi_OS_Install_Date-Lite-v1.3.0.exe`, 약 4~6 MB)** 을 추가 생성해 설치형(`Setup`)·포터블(`Portable`)과 함께 GitHub Releases에 배포하며, 라이트 버전 전용 자동 셀프 업데이트 매칭을 지원합니다.
 
 ---
 
@@ -44,15 +44,18 @@
 ### ⬇ 다운로드
 - **공식 GitHub Releases (Windows 설치 파일)**:  
   👉 [https://github.com/AhBiYout-all/AhBi_OS_Install_Date/releases/latest](https://github.com/AhBiYout-all/AhBi_OS_Install_Date/releases/latest)
-- **제공 파일**: `AhBi_OS_Install_Date-Setup-1.2.2.exe` (설치형) / `AhBi_OS_Install_Date-Portable-1.2.2.exe` (자동 업데이트 셀프 교체용 포터블)
+- **제공 파일**:
+  - `AhBi_OS_Install_Date-Lite-v1.3.0.exe` (**초경량 단일 실행 버전**, 약 4~6 MB · Windows 10/11 권장)
+  - `AhBi_OS_Install_Date-Setup-v1.3.0.exe` (설치형 인스톨러 · Chromium 내장)
+  - `AhBi_OS_Install_Date-Portable-v1.3.0.exe` (포터블 · Chromium 내장)
 - **권장 실행 방법**: 레지스트리 `HKLM` 경로 수정을 위해 설치 및 실행 시 **관리자 권한**으로 실행해 주세요.
 
 ---
 
 ### ℹ 버전정보
 - **프로그램명**: `AhBi_OS_Install_Date`
-- **현재 버전**: **v1.2.2**
-- **배포일**: 2026년 11월 28일
+- **현재 버전**: **v1.3.0**
+- **배포일**: 2026년 11월 29일
 - **지원 플랫폼**: Windows PC (x64) 전용 *(Android APK / iOS 미지원)*
 - **저작권**: © 1998-2026 AhBiYout. All Rights Reserved.
 
@@ -77,6 +80,8 @@
 ---
 
 ### 📜 전체 업데이트 (기능 개선 기록)
+- **v1.3.0**: Windows WebView2·Tauri 기반 **초경량 라이트 단일 실행 버전(`AhBi_OS_Install_Date-Lite`)** 추가 생성, 릴리즈 동시 배포 및 라이트 전용 자동 업데이트 매칭 지원
+- **v1.2.3**: 한 화면 수용을 위한 세로 간격 압축, 프리뷰·프리셋 2열 배치, 3열 푸터 정렬 및 `Frost Ice` 라이트 테마 대비 보완
 - **v1.2.2**: Windows MSVC C++ 사이드카·리소스 컴파일 오류 수정, 타이머 조회 데드락 해소, Electron-Builder Windows 캐시 안정화 및 GitHub Actions Node 24 전환
 - **v1.2.1**: GitHub Actions CI 자동 검증 파이프라인 구축 및 빌드 결과·검증 리포트·SHA-256 체크섬 GitHub Release 자동 첨부
 - **v1.2.0**: 앱 실행 시 관리자 권한 자동 점검 및 비승격 상태 경고 배너·원클릭 UAC 재실행 컴포넌트 탑재
@@ -110,7 +115,7 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
 
 ### 📌 제목 (Blogger 제목 입력란)
 ```text
-[Windows 유틸리티] AhBi_OS_Install_Date v1.2.2 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구
+[Windows 유틸리티] AhBi_OS_Install_Date v1.3.0 — 윈도우 OS 설치 날짜(InstallDate / InstallTime) 정밀 변경 및 실시간 검증 도구
 ```
 
 ### 🧩 본문 HTML (Blogger HTML 편집기 붙여넣기용)
@@ -146,9 +151,9 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
       2. 최신 업데이트 안내
     </h2>
     <div style="background-color: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 16px;">
-      <p style="margin: 0 0 8px 0;"><strong>최신 버전:</strong> <code>v1.2.2</code> (2026년 11월 28일 배포)</p>
+      <p style="margin: 0 0 8px 0;"><strong>최신 버전:</strong> <code>v1.3.0</code> (2026년 11월 29일 배포)</p>
       <ul style="margin: 0; padding-left: 20px;">
-        <li>Windows MSVC C++ 사이드카 및 리소스 컴파일 오류 수정, 타이머 뮤텍스 데드락 방지, Electron-Builder Windows 캐시 안정화 및 GitHub Actions Node 24 전환</li>
+        <li>Windows WebView2 기반 <strong>초경량 단일 실행 버전(<code>AhBi_OS_Install_Date-Lite-v1.3.0.exe</code>, 약 4~6 MB)</strong> 추가 생성 및 GitHub Releases 자동 배포·라이트 전용 셀프 업데이트 지원</li>
       </ul>
     </div>
   </section>
@@ -171,7 +176,7 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
     </h2>
     <div style="background-color: #0f172a; color: #f8fafc; border-radius: 12px; padding: 20px; text-align: center;">
       <p style="margin: 0 0 12px 0; font-size: 14px; color: #cbd5e1;">
-        공식 GitHub Releases에서 Windows 설치 파일(<code>AhBi_OS_Install_Date-Setup-1.2.2.exe</code>) 및 셀프 교체용 포터블 파일(<code>AhBi_OS_Install_Date-Portable-1.2.2.exe</code>)을 안전하게 내려받을 수 있습니다.
+        공식 GitHub Releases에서 초경량 라이트 파일(<code>AhBi_OS_Install_Date-Lite-v1.3.0.exe</code>, 약 4~6 MB), 설치형(<code>AhBi_OS_Install_Date-Setup-v1.3.0.exe</code>), 포터블(<code>AhBi_OS_Install_Date-Portable-v1.3.0.exe</code>)을 내려받을 수 있습니다.
       </p>
       <a href="https://github.com/AhBiYout-all/AhBi_OS_Install_Date/releases/latest" target="_blank" rel="noopener noreferrer"
          style="display: inline-block; background-color: #4f46e5; color: #ffffff; text-decoration: none; font-weight: 700; padding: 12px 24px; border-radius: 8px; font-size: 15px;">
@@ -196,11 +201,11 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
         </tr>
         <tr>
           <th style="text-align: left; padding: 10px 12px; background-color: #f1f5f9; border: 1px solid #e2e8f0;">현재 버전</th>
-          <td style="padding: 10px 12px; border: 1px solid #e2e8f0;"><strong>v1.2.2</strong></td>
+          <td style="padding: 10px 12px; border: 1px solid #e2e8f0;"><strong>v1.3.0</strong></td>
         </tr>
         <tr>
           <th style="text-align: left; padding: 10px 12px; background-color: #f1f5f9; border: 1px solid #e2e8f0;">배포일</th>
-          <td style="padding: 10px 12px; border: 1px solid #e2e8f0;">2026년 11월 28일</td>
+          <td style="padding: 10px 12px; border: 1px solid #e2e8f0;">2026년 11월 29일</td>
         </tr>
         <tr>
           <th style="text-align: left; padding: 10px 12px; background-color: #f1f5f9; border: 1px solid #e2e8f0;">지원 플랫폼</th>
@@ -250,6 +255,8 @@ AhBi_OS_Install_Date, 윈도우설치날짜변경, InstallDate, InstallTime, 레
       8. 전체 업데이트 (기능 개선 기록)
     </h2>
     <ul style="margin: 0; padding-left: 20px; font-size: 14px;">
+      <li><strong>v1.3.0:</strong> Windows WebView2·Tauri 기반 초경량 라이트 단일 실행 버전(AhBi_OS_Install_Date-Lite) 추가 생성 및 자동 업데이트 매칭 지원</li>
+      <li><strong>v1.2.3:</strong> 한 화면 수용을 위한 세로 간격 압축, 프리뷰·프리셋 2열 배치, 3열 푸터 정렬 및 Frost Ice 라이트 테마 대비 보완</li>
       <li><strong>v1.2.2:</strong> Windows MSVC C++ 사이드카·리소스 컴파일 오류 수정, 타이머 조회 데드락 해소, Electron-Builder Windows 캐시 안정화 및 GitHub Actions Node 24 전환</li>
       <li><strong>v1.2.1:</strong> GitHub Actions CI 자동 검증 파이프라인 구축 및 빌드 결과·검증 리포트·SHA-256 체크섬 GitHub Release 자동 첨부</li>
       <li><strong>v1.2.0:</strong> 앱 실행 시 관리자 권한 자동 점검 및 비승격 상태 경고 배너·원클릭 UAC 재실행 컴포넌트 탑재</li>

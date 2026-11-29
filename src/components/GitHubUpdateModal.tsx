@@ -58,8 +58,9 @@ export const GitHubUpdateModal: React.FC<GitHubUpdateModalProps> = ({
   if (!isOpen || !releaseInfo) return null;
 
   const latestVersion = releaseInfo.tag_name.replace(/^v/i, '');
-  const portableAsset = gitHubUpdaterService.getPortableAsset(releaseInfo);
-  const manualDownloadUrl = gitHubUpdaterService.getPortableDownloadUrl(releaseInfo);
+  const isLiteRuntime = runtimeEnv?.runtime === 'tauri';
+  const portableAsset = gitHubUpdaterService.getPortableAsset(releaseInfo, isLiteRuntime);
+  const manualDownloadUrl = portableAsset?.browser_download_url || releaseInfo.html_url || GITHUB_REPO_CONFIG.releasesUrl;
   const releasePageUrl = releaseInfo.html_url || GITHUB_REPO_CONFIG.releasesUrl;
   const sizeMb = portableAsset ? (portableAsset.size / (1024 * 1024)).toFixed(1) : null;
   const canSelfReplace = !!portableAsset?.browser_download_url;

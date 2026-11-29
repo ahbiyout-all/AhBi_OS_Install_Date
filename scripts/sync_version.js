@@ -100,7 +100,7 @@ updateFile('install.bat', (content) => {
 });
 
 // 8. Batch files fallback versions
-const batFiles = ['build.bat', 'build_release.bat', 'build_installer.bat', 'github_sync.bat'];
+const batFiles = ['build.bat', 'build_lite.bat', 'build_release.bat', 'build_installer.bat', 'github_sync.bat'];
 batFiles.forEach(file => {
   updateFile(file, (content) => {
     return content.replace(/v\d+\.\d+\.\d+/g, vTag);
@@ -132,14 +132,14 @@ updateFile('docs/GOOGLE_BLOGGER_POST.md', (content) => {
   res = res.replace(/(<strong>최신 버전:<\/strong> <code>)v\d+\.\d+\.\d+(<\/code>)/g, `$1${vTag}$2`);
   res = res.replace(/(\*\*현재 버전\*\*: \*\*)v\d+\.\d+\.\d+(\*\*)/g, `$1${vTag}$2`);
   res = res.replace(/(<strong>)v\d+\.\d+\.\d+(<\/strong><\/td>)/g, `$1${vTag}$2`);
-  res = res.replace(/(AhBi_OS_Install_Date-(?:Setup|Portable)-)\d+\.\d+\.\d+(\.exe)/g, `$1${version}$2`);
+  res = res.replace(/(AhBi_OS_Install_Date-(?:Setup|Portable|Lite)-v?)\d+\.\d+\.\d+(\.exe)/g, `$1${version}$2`);
   return res;
 });
 
 updateFile('docs/GITHUB_GUIDE.md', (content) => {
   let res = content.replace(/(\*\*현재 공식 버전\*\*: \*\*)v\d+\.\d+\.\d+(\*\*)/g, `$1${vTag}$2`);
   res = res.replace(/(AhBi_OS_Install_Date )v\d+\.\d+\.\d+( Release Notes)/g, `$1${vTag}$2`);
-  res = res.replace(/(AhBi_OS_Install_Date-(?:Setup|Portable)-)\d+\.\d+\.\d+(\.exe)/g, `$1${version}$2`);
+  res = res.replace(/(AhBi_OS_Install_Date-(?:Setup|Portable|Lite)-v?)\d+\.\d+\.\d+(\.exe)/g, `$1${version}$2`);
   return res;
 });
 

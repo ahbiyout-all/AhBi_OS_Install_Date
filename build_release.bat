@@ -27,9 +27,9 @@ goto RELEASE_ERROR_PAUSE
 
 :NODE_RELEASE_OK
 
-for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.2.2'); } } catch(e) { console.log('v1.2.2'); }"') do set "PATCH_VERSION=%%V"
+for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.3.0'); } } catch(e) { console.log('v1.3.0'); }"') do set "PATCH_VERSION=%%V"
 
-if not defined PATCH_VERSION set "PATCH_VERSION=v1.2.2"
+if not defined PATCH_VERSION set "PATCH_VERSION=v1.3.0"
 
 set "CLEAN_VERSION=!PATCH_VERSION!"
 if "!CLEAN_VERSION:~0,1!"=="v" set "CLEAN_VERSION=!CLEAN_VERSION:~1!"
@@ -161,6 +161,15 @@ if not exist "release\bin\ahbiyout_core.exe" (
 
 if exist "dist" xcopy /E /I /Y "dist" "release\web" >nul 2>&1
 
+where cargo >nul 2>&1
+if %ERRORLEVEL% EQU 0 (
+    echo.
+    echo [*] Building Lightweight Lite Edition (Tauri WebView2)...
+    set "BUILD_CALLER=MASTER"
+    call build_lite.bat
+    set "BUILD_CALLER="
+)
+
 for %%F in (release\*.exe) do (
     del /F /Q "%%F" >nul 2>&1
 )
@@ -174,6 +183,7 @@ echo =======================================================================
 echo [*] Organized Directory Architecture:
 echo     release\
 echo     ├── installer\ (AhBi_OS_Install_Date Setup and Portable Installers)
+echo     ├── lite\      (AhBi_OS_Install_Date-Lite Single EXE ~4-6 MB)
 echo     ├── modules\   (AhBi_OS_Install_Date.exe Standalone Binary)
 echo     ├── bin\       (Native C++ Core and Dependencies)
 echo     └── web\       (Production Frontend Bundle Assets)

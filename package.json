@@ -1,6 +1,6 @@
 {
   "name": "ahbi-os-install-date",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "main": "main.js",
   "description": "AhBi_OS_Install_Date Utility",
   "engines": {
@@ -31,6 +31,7 @@
     "electron:sharing": "electron . --app=network_accounts",
     "electron:build": "vite build && electron-builder --win",
     "build:allinone": "vite build && electron-builder --config build-config-allinone.json",
+    "build:lite": "vite build && tauri build --no-bundle",
     "build:modules": "npm run build:allinone",
     "build:standalone": "npm run build:allinone",
     "tauri": "tauri"

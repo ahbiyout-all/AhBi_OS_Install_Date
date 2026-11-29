@@ -17,7 +17,7 @@ fn is_winpe() -> bool {
 fn is_elevated() -> bool {
     #[cfg(windows)]
     {
-        // Check administrator privilege via 'net session' command
+        // Check administrator privilege via 'net session' and integrity SID fallback
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x08000000;
         if let Ok(status) = Command::new("cmd")
@@ -25,8 +25,19 @@ fn is_elevated() -> bool {
             .creation_flags(CREATE_NO_WINDOW)
             .status()
         {
-            return status.success();
+            if status.success() {
+                return true;
+            }
         }
+        if let Ok(output) = Command::new("whoami")
+            .args(&["/groups"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+        {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            return stdout.contains("S-1-16-12288") || stdout.contains("S-1-16-16384");
+        }
+        return false;
     }
     true
 }

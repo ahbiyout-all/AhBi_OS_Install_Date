@@ -23,14 +23,14 @@ set "PATCH_VERSION="
 where node >nul 2>&1
 if %ERRORLEVEL% NEQ 0 goto FALLBACK_VERSION
 
-for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.2.2'); } } catch(e) { console.log('v1.2.2'); }"') do set "PATCH_VERSION=%%V"
+for /f "tokens=*" %%V in ('node -e "try { const fs=require('fs'); const txt=fs.readFileSync('docs/PATCH_NOTES.md','utf8'); const m=txt.match(/v\d+\.\d+\.\d+/i); if(m && m.length>0) { console.log(m[0]); } else { console.log('v1.3.0'); } } catch(e) { console.log('v1.3.0'); }"') do set "PATCH_VERSION=%%V"
 goto VERSION_DETECTED
 
 :FALLBACK_VERSION
-set "PATCH_VERSION=v1.2.2"
+set "PATCH_VERSION=v1.3.0"
 
 :VERSION_DETECTED
-if not defined PATCH_VERSION set "PATCH_VERSION=v1.2.2"
+if not defined PATCH_VERSION set "PATCH_VERSION=v1.3.0"
 
 set "CLEAN_VERSION=!PATCH_VERSION!"
 if "!CLEAN_VERSION:~0,1!"=="v" set "CLEAN_VERSION=!CLEAN_VERSION:~1!"
@@ -174,12 +174,15 @@ echo  [4] Build React / Vite Frontend Assets (build_web.bat)
 echo      - Production asset bundling to dist\ directory
 echo.
 echo  [5] Build All Artifacts (Master Multi-Part: build_all.bat)
-echo      - Coordinated 4-stage build: C++ -> Web -> Standalone -> Installer
+echo      - Coordinated multi-stage build: C++ -^> Web -^> Standalone -^> Installer -^> Lite
 echo.
-echo  [6] Exit Build Suite
+echo  [6] Build Lightweight Lite Edition (build_lite.bat)
+echo      - Compact Tauri WebView2 Single EXE (~4-6 MB): AhBi_OS_Install_Date-Lite-!PATCH_VERSION!.exe
+echo.
+echo  [7] Exit Build Suite
 echo =======================================================================
 set "TARGET_CHOICE="
-set /p TARGET_CHOICE="Enter selection [1-6]: "
+set /p TARGET_CHOICE="Enter selection [1-7]: "
 
 if "%TARGET_CHOICE%"=="1" goto COMPILE_SETUP
 if "!TARGET_CHOICE!"=="1" goto COMPILE_SETUP
@@ -191,9 +194,11 @@ if "%TARGET_CHOICE%"=="4" goto BUILD_WEB_ONLY
 if "!TARGET_CHOICE!"=="4" goto BUILD_WEB_ONLY
 if "%TARGET_CHOICE%"=="5" goto RUN_ALL_TARGETS
 if "!TARGET_CHOICE!"=="5" goto RUN_ALL_TARGETS
-if "%TARGET_CHOICE%"=="6" goto END
-if "!TARGET_CHOICE!"=="6" goto END
-echo [INVALID] Invalid response. Please select 1, 2, 3, 4, 5, or 6.
+if "%TARGET_CHOICE%"=="6" goto BUILD_LITE_ONLY
+if "!TARGET_CHOICE!"=="6" goto BUILD_LITE_ONLY
+if "%TARGET_CHOICE%"=="7" goto END
+if "!TARGET_CHOICE!"=="7" goto END
+echo [INVALID] Invalid response. Please select 1, 2, 3, 4, 5, 6, or 7.
 goto MENU
 
 :BUILD_CPP_ONLY
@@ -242,6 +247,19 @@ echo     [MASTER] ROUTING TO COMPLETE MULTI-PART PIPELINE (build_all.bat)
 echo =======================================================================
 set "BUILD_CALLER=MASTER"
 call build_all.bat
+set "BUILD_CALLER="
+echo.
+echo Press any key to return to the Main Menu...
+pause
+goto MENU
+
+:BUILD_LITE_ONLY
+echo.
+echo =======================================================================
+echo     [LITE] ROUTING TO LIGHTWEIGHT EDITION BUILDER (build_lite.bat)
+echo =======================================================================
+set "BUILD_CALLER=MASTER"
+call build_lite.bat
 set "BUILD_CALLER="
 echo.
 echo Press any key to return to the Main Menu...

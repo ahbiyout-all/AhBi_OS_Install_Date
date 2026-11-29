@@ -64,6 +64,7 @@ export default function App() {
   const [isCheckingUpdate, setIsCheckingUpdate] = useState<boolean>(false);
   const [updateRelease, setUpdateRelease] = useState<GitHubReleaseInfo | null>(null);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState<boolean>(false);
+  const [isLiteEdition, setIsLiteEdition] = useState<boolean>(false);
 
   const normalizeTargetDateTime = (raw: string): string => {
     const clean = formatForDateTimeInput(raw);
@@ -159,6 +160,11 @@ export default function App() {
   useEffect(() => {
     fetchCurrentDate();
     checkGitHubUpdates(false);
+    systemApi.getRuntimeEnv().then((env) => {
+      if (env.runtime === 'tauri') {
+        setIsLiteEdition(true);
+      }
+    }).catch(() => {});
   }, []);
 
   const handleResetToSystemDefault = async () => {
@@ -296,84 +302,103 @@ export default function App() {
   };
 
   const activeTheme = THEMES.find(t => t.id === themeId) || THEMES[0];
+  const isLight = themeId === 'frost';
 
   return (
-    <div className={`min-h-screen ${activeTheme.bg} text-slate-100 flex flex-col items-center justify-center p-4 md:p-8 select-none font-sans`}>
+    <div
+      className={`min-h-screen ${activeTheme.bg} ${
+        isLight ? 'text-slate-900' : 'text-slate-100'
+      } flex flex-col items-center justify-center px-4 py-2.5 sm:py-3 select-none font-sans`}
+    >
       {/* Top Bar Controls */}
-      <div className="w-full max-w-2xl mb-4 flex items-center justify-between px-2">
-        <div className="flex items-center gap-2">
-          <div className="p-2 bg-indigo-600 rounded-xl shadow-lg shadow-indigo-600/30">
+      <header className="w-full max-w-3xl mb-2 flex items-center justify-between gap-4 px-1">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="p-1.5 bg-indigo-600 rounded-lg shadow-sm shrink-0">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
-          <div>
-            <h1 className="text-sm font-bold tracking-tight text-white">
-              {lang === 'KO' ? 'AhBi_OS_Install_Date (설치일자 변경 & 검증)' : 'AhBi_OS_Install_Date (Changer & Verifier)'}
+          <div className="min-w-0">
+            <h1 className={`text-sm font-bold tracking-tight truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>
+              {lang === 'KO' ? 'AhBi_OS_Install_Date' : 'AhBi_OS_Install_Date'}
             </h1>
-            <p className="text-[10px] text-slate-400 font-mono">HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion</p>
+            <p className={`text-[11px] font-mono truncate ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+              HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* GitHub Update Check */}
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => checkGitHubUpdates(true)}
             disabled={isCheckingUpdate}
-            className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 ${
+            className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-50 ${
               updateRelease
-                ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/40'
-                : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-white/10'
+                ? isLight
+                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
+                  : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/40'
+                : isLight
+                  ? 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-white/10'
             }`}
             title={lang === 'KO' ? 'GitHub 업데이트 확인' : 'Check GitHub Updates'}
           >
-            <ArrowUpCircle className={`w-3.5 h-3.5 text-emerald-400 ${isCheckingUpdate ? 'animate-spin' : ''}`} />
-            <span>v{CURRENT_APP_VERSION}</span>
-            {updateRelease && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
-            )}
+            <ArrowUpCircle className={`w-3.5 h-3.5 ${isLight ? 'text-emerald-600' : 'text-emerald-400'} ${isCheckingUpdate ? 'animate-spin' : ''}`} />
+            <span className="tabular-nums">v{CURRENT_APP_VERSION}{isLiteEdition ? ' Lite' : ''}</span>
           </button>
 
-          {/* Language Toggle */}
           <button
+            type="button"
             onClick={() => setLang(lang === 'KO' ? 'EN' : 'KO')}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-white/10 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              isLight
+                ? 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-white/10'
+            }`}
           >
-            <Globe className="w-3.5 h-3.5 text-indigo-400" />
-            {lang === 'KO' ? 'EN' : '한국어'}
+            <Globe className={`w-3.5 h-3.5 ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`} />
+            <span>{lang === 'KO' ? 'EN' : '한국어'}</span>
           </button>
 
-          {/* Theme Selector */}
           <button
+            type="button"
             onClick={() => {
               const ids = THEMES.map(t => t.id);
               const nextId = ids[(ids.indexOf(themeId) + 1) % ids.length];
               setThemeId(nextId);
             }}
-            className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-white/10 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              isLight
+                ? 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-white/10'
+            }`}
             title="Switch Theme"
           >
-            <Palette className="w-3.5 h-3.5 text-indigo-400" />
-            {activeTheme.name.split(' ')[0]}
+            <Palette className={`w-3.5 h-3.5 ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`} />
+            <span>{activeTheme.name.split(' ')[0]}</span>
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Administrator Privilege Checker Banner */}
       <AdminPrivilegeChecker lang={lang} themeId={themeId} />
 
       {/* Main Container Card */}
-      <div className={`w-full max-w-2xl ${activeTheme.card} ${activeTheme.border} border rounded-3xl shadow-2xl backdrop-blur-xl flex flex-col overflow-hidden`}>
-        {/* Header */}
-        <div className="p-6 border-b border-white/5 bg-slate-800/40 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-indigo-600 rounded-2xl shadow-lg shadow-indigo-600/30">
-              <Clock className="w-6 h-6 text-white" />
+      <main className={`w-full max-w-3xl ${activeTheme.card} ${activeTheme.border} border rounded-2xl shadow-xl backdrop-blur-xl flex flex-col overflow-hidden`}>
+        {/* Card Header */}
+        <div
+          className={`px-4 py-2.5 border-b flex items-center justify-between gap-3 ${
+            isLight ? 'border-slate-200 bg-slate-50/90' : 'border-white/5 bg-slate-800/40'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="p-2 bg-indigo-600 rounded-xl shadow-sm shrink-0">
+              <Clock className="w-4 h-4 text-white" />
             </div>
-            <div>
-              <h2 className="font-extrabold text-white text-lg tracking-tight">
+            <div className="min-w-0">
+              <h2 className={`font-bold text-sm sm:text-base tracking-tight truncate ${isLight ? 'text-slate-900' : 'text-white'}`}>
                 {lang === 'KO' ? 'OS 설치 일시 정밀 제어 콘솔' : 'OS Install Date Precision Console'}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className={`text-[11px] truncate ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
                 {lang === 'KO' ? '레지스트리 InstallDate / InstallTime 실시간 수정 및 즉시 검증' : 'Live Registry Modification & Instant Verification'}
               </p>
             </div>
@@ -381,274 +406,354 @@ export default function App() {
         </div>
 
         {/* Content Body */}
-        <div className="p-6 space-y-5 bg-black/10">
+        <div className={`px-4 py-3 space-y-2.5 ${isLight ? 'bg-white' : 'bg-black/10'}`}>
           {/* Status Banners */}
           {verificationStatus === 'writing' && (
-            <div className="p-4 bg-indigo-500/15 border border-indigo-500/30 rounded-2xl flex items-center gap-3 text-indigo-200 animate-pulse">
-              <RefreshCw className="w-5 h-5 text-indigo-400 animate-spin shrink-0" />
-              <div className="text-xs">
-                <span className="font-bold text-indigo-300 block">
+            <div className={`px-3 py-2 rounded-xl border flex items-center gap-2.5 ${
+              isLight ? 'bg-indigo-50 border-indigo-200 text-indigo-900' : 'bg-indigo-500/15 border-indigo-500/30 text-indigo-200'
+            }`}>
+              <RefreshCw className="w-4 h-4 text-indigo-500 animate-spin shrink-0" />
+              <div className="text-xs flex flex-wrap items-baseline gap-x-2">
+                <span className="font-bold">
                   {lang === 'KO' ? '1단계: HKLM 레지스트리 쓰기 진행 중...' : 'Step 1: Writing to HKLM Registry...'}
                 </span>
-                <p className="text-[11px] text-indigo-200/80">InstallDate 및 InstallTime 키 동시 갱신 중</p>
+                <span className="text-[11px] opacity-80">InstallDate · InstallTime</span>
               </div>
             </div>
           )}
 
           {verificationStatus === 'verifying' && (
-            <div className="p-4 bg-amber-500/15 border border-amber-500/30 rounded-2xl flex items-center gap-3 text-amber-200 animate-pulse">
-              <ShieldCheck className="w-5 h-5 text-amber-400 animate-spin shrink-0" />
-              <div className="text-xs">
-                <span className="font-bold text-amber-300 block">
-                  {lang === 'KO' ? '2단계: 실시간 레지스트리 즉시 확인 및 무결성 검증 중...' : 'Step 2: Immediate Registry Verification Check in progress...'}
+            <div className={`px-3 py-2 rounded-xl border flex items-center gap-2.5 ${
+              isLight ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-amber-500/15 border-amber-500/30 text-amber-200'
+            }`}>
+              <ShieldCheck className="w-4 h-4 text-amber-500 animate-spin shrink-0" />
+              <div className="text-xs flex flex-wrap items-baseline gap-x-2">
+                <span className="font-bold">
+                  {lang === 'KO' ? '2단계: 실시간 레지스트리 즉시 검증 중...' : 'Step 2: Immediate Registry Verification in progress...'}
                 </span>
-                <p className="text-[11px] text-amber-200/80">레지스트리에 기록된 실제 타임스탬프 검증 중</p>
+                <span className="text-[11px] opacity-80">{lang === 'KO' ? '실제 타임스탬프 대조 중' : 'Verifying saved timestamp'}</span>
               </div>
             </div>
           )}
 
           {errorMessage && (
-            <div className="p-4 bg-red-500/15 border border-red-500/40 rounded-2xl flex items-start gap-3 text-red-200">
-              <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-              <div className="space-y-1 text-xs">
-                <span className="font-bold text-red-300 block">
-                  {lang === 'KO' ? '오류 발생' : 'Error Occurred'}
-                </span>
-                <p className="text-red-200/90 leading-relaxed font-mono text-[11px]">{errorMessage}</p>
-              </div>
+            <div className={`px-3 py-2 rounded-xl border flex items-center gap-2.5 ${
+              isLight ? 'bg-red-50 border-red-200 text-red-900' : 'bg-red-500/15 border-red-500/40 text-red-200'
+            }`}>
+              <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" />
+              <p className="text-[11px] font-mono leading-snug truncate">{errorMessage}</p>
             </div>
           )}
 
           {successMessage && (
-            <div className="p-4 bg-emerald-500/15 border border-emerald-500/40 rounded-2xl flex items-start gap-3 text-emerald-200 shadow-lg shadow-emerald-500/10">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-              <div className="space-y-1 text-xs">
-                <span className="font-bold text-emerald-300 block flex items-center gap-1.5">
-                  {lang === 'KO' ? '즉시 반영 및 검증 완료' : 'Update & Immediate Verification Successful'}
-                  <span className="px-1.5 py-0.5 bg-emerald-500/20 text-emerald-300 text-[9px] rounded font-mono">VERIFIED</span>
-                </span>
-                <p className="text-emerald-200/90 leading-relaxed text-[11px] font-mono">{successMessage}</p>
+            <div className={`px-3 py-2 rounded-xl border flex items-center justify-between gap-2 ${
+              isLight ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+            }`}>
+              <div className="flex items-center gap-2 min-w-0">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <p className="text-[11px] font-mono truncate">{successMessage}</p>
               </div>
+              <span className={`text-[10px] font-mono font-bold shrink-0 ${isLight ? 'text-emerald-700' : 'text-emerald-300'}`}>
+                VERIFIED
+              </span>
             </div>
           )}
 
           {/* Current Registered Date Box */}
-          <div className="p-4 bg-slate-800/60 border border-white/10 rounded-2xl shadow-sm">
-            <div className="flex items-center justify-between mb-1">
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                {lang === 'KO' ? '현재 레지스트리 저장 일시 (실시간 확인)' : 'CURRENT REGISTERED DATE & TIME'}
+          <div
+            className={`px-3.5 py-2.5 rounded-xl border ${
+              isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-800/60 border-white/10'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className={`text-[11px] font-bold flex items-center gap-1.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+                <ShieldCheck className={`w-3.5 h-3.5 ${isLight ? 'text-emerald-600' : 'text-emerald-400'}`} />
+                <span>{lang === 'KO' ? '현재 레지스트리 저장 일시' : 'Current Registered Date & Time'}</span>
               </p>
-              <button 
+              <button
+                type="button"
                 onClick={handleImmediateVerify}
                 disabled={isLoading || isVerifying || isProcessing}
-                className="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1 transition-colors disabled:opacity-50 px-2 py-0.5 rounded-lg hover:bg-indigo-500/10 cursor-pointer"
+                className={`text-[11px] font-semibold flex items-center gap-1 transition-colors disabled:opacity-50 px-2 py-0.5 rounded-md cursor-pointer whitespace-nowrap shrink-0 ${
+                  isLight ? 'text-indigo-600 hover:bg-indigo-50' : 'text-indigo-400 hover:bg-indigo-500/10 hover:text-indigo-300'
+                }`}
               >
                 <RefreshCw className={`w-3 h-3 ${isLoading || isVerifying ? 'animate-spin' : ''}`} />
-                {isVerifying ? (lang === 'KO' ? '검증 중...' : 'Verifying...') : (lang === 'KO' ? '지금 즉시 확인' : 'Verify Now')}
+                <span>{isVerifying ? (lang === 'KO' ? '검증 중...' : 'Verifying...') : (lang === 'KO' ? '지금 즉시 확인' : 'Verify Now')}</span>
               </button>
             </div>
-            <div className="flex items-baseline justify-between mt-1">
-              <p className={`text-base font-black text-white font-mono ${isLoading || isVerifying ? 'animate-pulse text-slate-500' : ''}`}>
+            <div className="flex items-baseline justify-between gap-3 mt-1">
+              <p className={`text-base font-bold font-mono tabular-nums ${
+                isLoading || isVerifying
+                  ? 'animate-pulse text-slate-400'
+                  : isLight
+                    ? 'text-slate-900'
+                    : 'text-white'
+              }`}>
                 {currentDisplayDate || 'N/A'}
               </p>
               {verifiedInfo && (
-                <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20 font-bold flex items-center gap-1">
-                  <CheckCircle2 className="w-2.5 h-2.5" />
-                  {lang === 'KO' ? '레지스트리 일치 확인됨' : 'Verified'}
+                <span className={`text-[11px] font-semibold flex items-center gap-1 shrink-0 ${
+                  isLight ? 'text-emerald-700' : 'text-emerald-400'
+                }`}>
+                  <CheckCircle2 className="w-3 h-3" />
+                  <span>{lang === 'KO' ? '레지스트리 일치 확인됨' : 'Verified'}</span>
                 </span>
               )}
             </div>
           </div>
 
-          {/* New Date & Time Picker */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-[11px] font-black text-slate-300 uppercase tracking-wider pl-1 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-indigo-400" />
-                {lang === 'KO' ? '새 설치 날짜 및 시간 선택' : 'SELECT NEW DATE & TIME'}
+          {/* New Date & Time Picker + Inline Preview */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label className={`text-xs font-bold flex items-center gap-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                <Calendar className={`w-3.5 h-3.5 ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`} />
+                <span>{lang === 'KO' ? '새 설치 날짜 및 시간 선택' : 'Select New Date & Time'}</span>
               </label>
               <button
                 type="button"
                 onClick={setNow}
-                className="px-2.5 py-1 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 text-[11px] font-bold rounded-lg transition-all active:scale-95 flex items-center gap-1 cursor-pointer"
+                className={`px-2.5 py-1 border text-[11px] font-semibold rounded-lg transition-colors flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
+                  isLight
+                    ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
+                    : 'bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border-indigo-500/30'
+                }`}
               >
                 <Clock className="w-3 h-3" />
-                {lang === 'KO' ? '현재 시간으로 설정' : 'Set to Now'}
+                <span>{lang === 'KO' ? '현재 시간으로 설정' : 'Set to Now'}</span>
               </button>
             </div>
 
-            <div className="relative">
-              <input 
-                type="datetime-local"
-                step="1"
-                value={newDate}
-                onChange={(e) => {
-                  setNewDate(e.target.value);
-                  setErrorMessage(null);
-                  setVerificationStatus('idle');
-                }}
-                className="w-full bg-slate-800 border border-indigo-500/30 focus:border-indigo-500 rounded-2xl px-4 py-3.5 text-base text-white font-black outline-none transition-all shadow-inner font-mono"
-              />
-            </div>
-
-            {/* Presets */}
-            <div className="space-y-1.5 pt-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] text-slate-500 font-bold uppercase shrink-0">
-                  {lang === 'KO' ? '날짜 프리셋:' : 'Date:'}
-                </span>
-                <div className="flex gap-1.5 overflow-x-auto py-0.5">
-                  <button type="button" onClick={() => setDateOffsetDays(30)} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded-lg border border-white/5 cursor-pointer">{lang === 'KO' ? '1개월 전' : '1 Mo Ago'}</button>
-                  <button type="button" onClick={() => setDateOffsetDays(90)} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded-lg border border-white/5 cursor-pointer">{lang === 'KO' ? '3개월 전' : '3 Mo Ago'}</button>
-                  <button type="button" onClick={() => setDateOffsetDays(180)} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded-lg border border-white/5 cursor-pointer">{lang === 'KO' ? '6개월 전' : '6 Mo Ago'}</button>
-                  <button type="button" onClick={() => setDateOffsetDays(365)} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded-lg border border-white/5 cursor-pointer">{lang === 'KO' ? '1년 전' : '1 Yr Ago'}</button>
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-stretch">
+              <div className="sm:col-span-6">
+                <input
+                  type="datetime-local"
+                  step="1"
+                  value={newDate}
+                  onChange={(e) => {
+                    setNewDate(e.target.value);
+                    setErrorMessage(null);
+                    setVerificationStatus('idle');
+                  }}
+                  className={`w-full h-full border rounded-xl px-3 py-2 text-sm font-bold outline-none transition-colors font-mono tabular-nums ${
+                    isLight
+                      ? 'bg-slate-50 border-slate-300 focus:border-indigo-500 text-slate-900'
+                      : 'bg-slate-800 border-indigo-500/30 focus:border-indigo-500 text-white'
+                  }`}
+                />
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] text-slate-500 font-bold uppercase shrink-0">
-                  {lang === 'KO' ? '시간 프리셋:' : 'Time:'}
-                </span>
-                <div className="flex gap-1.5 overflow-x-auto py-0.5">
-                  <button type="button" onClick={() => setTimePreset(9, 0)} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded-lg border border-white/5 cursor-pointer">09:00</button>
-                  <button type="button" onClick={() => setTimePreset(12, 0)} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded-lg border border-white/5 cursor-pointer">12:00</button>
-                  <button type="button" onClick={() => setTimePreset(14, 30)} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded-lg border border-white/5 cursor-pointer">14:30</button>
-                  <button type="button" onClick={() => setTimePreset(18, 0)} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold rounded-lg border border-white/5 cursor-pointer">18:00</button>
+              <div
+                className={`sm:col-span-6 px-3 py-2 rounded-xl border flex items-center gap-2 min-w-0 ${
+                  isLight
+                    ? 'bg-indigo-50/70 border-indigo-200 text-indigo-950'
+                    : 'bg-indigo-950/40 border-indigo-500/20 text-indigo-200'
+                }`}
+              >
+                <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`} />
+                <div className="min-w-0">
+                  <span className={`text-[10px] block leading-tight ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+                    {lang === 'KO' ? '설정 예정 일시 프리뷰' : 'Target Preview'}
+                  </span>
+                  <span className={`text-xs font-bold font-mono tabular-nums truncate block ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    {getFormattedPreview() || (lang === 'KO' ? '날짜를 선택하세요' : 'Select date')}
+                  </span>
                 </div>
               </div>
             </div>
 
-            {getFormattedPreview() && (
-              <div className="p-3 bg-indigo-950/40 border border-indigo-500/20 rounded-xl text-indigo-200 text-xs font-semibold flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0" />
-                <div>
-                  <span className="text-[10px] text-slate-400 block">{lang === 'KO' ? '설정 예정 일시 프리뷰:' : 'Target Preview:'}</span>
-                  <span className="font-bold text-white font-mono">{getFormattedPreview()}</span>
+            {/* Side-by-Side Date & Time Presets */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className={`text-[11px] font-semibold shrink-0 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+                  {lang === 'KO' ? '날짜:' : 'Date:'}
+                </span>
+                <div className="flex gap-1 overflow-x-auto">
+                  {[
+                    { days: 30, ko: '1개월 전', en: '1M Ago' },
+                    { days: 90, ko: '3개월 전', en: '3M Ago' },
+                    { days: 180, ko: '6개월 전', en: '6M Ago' },
+                    { days: 365, ko: '1년 전', en: '1Y Ago' }
+                  ].map((item) => (
+                    <button
+                      key={item.days}
+                      type="button"
+                      onClick={() => setDateOffsetDays(item.days)}
+                      className={`px-2 py-1 text-[11px] font-semibold rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        isLight
+                          ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                          : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-white/5'
+                      }`}
+                    >
+                      {lang === 'KO' ? item.ko : item.en}
+                    </button>
+                  ))}
                 </div>
               </div>
-            )}
+
+              <div className="flex items-center sm:justify-end gap-1.5 min-w-0">
+                <span className={`text-[11px] font-semibold shrink-0 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+                  {lang === 'KO' ? '시간:' : 'Time:'}
+                </span>
+                <div className="flex gap-1 overflow-x-auto">
+                  {[
+                    { h: 9, m: 0, label: '09:00' },
+                    { h: 12, m: 0, label: '12:00' },
+                    { h: 14, m: 30, label: '14:30' },
+                    { h: 18, m: 0, label: '18:00' }
+                  ].map((t) => (
+                    <button
+                      key={t.label}
+                      type="button"
+                      onClick={() => setTimePreset(t.h, t.m)}
+                      className={`px-2 py-1 text-[11px] font-mono tabular-nums font-semibold rounded-md border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        isLight
+                          ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                          : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-white/5'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Footer Actions */}
-        <div className="p-6 border-t border-white/5 bg-slate-800/40 flex items-center gap-3">
-          <button 
+        {/* Card Footer Actions */}
+        <div
+          className={`px-4 py-2.5 border-t flex items-center gap-2 ${
+            isLight ? 'border-slate-200 bg-slate-50/90' : 'border-white/5 bg-slate-800/40'
+          }`}
+        >
+          <button
+            type="button"
             onClick={handleResetToSystemDefault}
             disabled={isProcessing || isVerifying}
-            className="px-4 py-4 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-xs font-bold rounded-2xl border border-white/5 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className={`min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 ${
+              isLight
+                ? 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-white/10'
+            }`}
             title="Reset to default"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-3.5 h-3.5" />
             <span>{lang === 'KO' ? '기본값 복원' : 'Reset'}</span>
           </button>
 
-          <button 
+          <button
+            type="button"
             onClick={handleImmediateVerify}
             disabled={isProcessing || isVerifying}
-            className="px-4 py-4 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-2xl border border-white/10 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className={`min-h-[40px] px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 ${
+              isLight
+                ? 'bg-white hover:bg-slate-100 text-slate-700 border-slate-300'
+                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-white/10'
+            }`}
           >
-            <RefreshCw className={`w-4 h-4 ${isVerifying ? 'animate-spin' : ''}`} />
-            {lang === 'KO' ? '즉시 확인' : 'Verify'}
+            <RefreshCw className={`w-3.5 h-3.5 ${isVerifying ? 'animate-spin' : ''}`} />
+            <span>{lang === 'KO' ? '즉시 확인' : 'Verify'}</span>
           </button>
 
-          <button 
+          <button
+            type="button"
             onClick={handleUpdate}
             disabled={isProcessing || !newDate}
-            className="flex-1 py-4 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black uppercase rounded-2xl transition-all shadow-xl shadow-indigo-600/30 flex items-center justify-center gap-2.5 active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="flex-1 min-h-[40px] px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl transition-colors shadow-sm flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {isProcessing ? (
               <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
             ) : (
               <CheckCircle2 className="w-4 h-4" />
             )}
-            {lang === 'KO' ? '설치 날짜 변경 및 즉시 검증' : 'SAVE & VERIFY IMMEDIATELY'}
+            <span>{lang === 'KO' ? '설치 날짜 변경 및 즉시 검증' : 'Save & Verify Immediately'}</span>
           </button>
         </div>
-      </div>
+      </main>
 
-      {/* Developer, Copyright & Official Channel Footer */}
+      {/* Compact Developer, Copyright & Official Channel Footer */}
       <footer
-        className={`w-full max-w-2xl mt-4 rounded-2xl border p-4 text-[11px] transition-colors ${
-          themeId === 'frost'
-            ? 'bg-white/90 border-slate-200 text-slate-700 shadow-sm'
+        className={`w-full max-w-3xl mt-2 rounded-xl border px-4 py-2.5 text-[11px] transition-colors ${
+          isLight
+            ? 'bg-white/95 border-slate-200 text-slate-700 shadow-sm'
             : 'bg-slate-900/70 border-white/10 text-slate-300'
         }`}
       >
-        <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-current/10">
-          <span className={`font-bold tracking-tight ${themeId === 'frost' ? 'text-slate-900' : 'text-white'}`}>
+        <div className={`flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b ${isLight ? 'border-slate-200' : 'border-white/10'}`}>
+          <span className={`font-bold tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
             {lang === 'KO' ? '[제작자 및 공식 채널 안내]' : '[Creator & Official Channels]'}
           </span>
-          <span className="font-mono text-[10px] opacity-75">
-            AhBi_OS_Install_Date v{CURRENT_APP_VERSION}
+          <span className="font-mono text-[10px] opacity-75 tabular-nums">
+            AhBi_OS_Install_Date{isLiteEdition ? ' Lite' : ''} v{CURRENT_APP_VERSION}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 leading-relaxed">
-          <div className="flex items-center justify-between gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-1 leading-snug">
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
             <span className="opacity-70 shrink-0">{lang === 'KO' ? '개발자' : 'Developer'}</span>
-            <span className={`font-semibold ${themeId === 'frost' ? 'text-slate-900' : 'text-slate-100'}`}>
+            <span className={`font-semibold truncate ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
               {GITHUB_REPO_CONFIG.developer}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
             <span className="opacity-70 shrink-0">{lang === 'KO' ? '저작권' : 'Copyright'}</span>
-            <span className={`font-semibold ${themeId === 'frost' ? 'text-slate-900' : 'text-slate-100'}`}>
+            <span className={`font-semibold truncate ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
               © {GITHUB_REPO_CONFIG.copyright}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
             <span className="opacity-70 shrink-0">{lang === 'KO' ? '소속회사' : 'Company'}</span>
-            <span className={`font-semibold truncate ${themeId === 'frost' ? 'text-slate-900' : 'text-slate-100'}`}>
+            <span className={`font-semibold truncate ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
               {GITHUB_REPO_CONFIG.companyName}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
             <span className="opacity-70 shrink-0">{lang === 'KO' ? '소속' : 'Website'}</span>
             <a
               href={GITHUB_REPO_CONFIG.companyUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`font-mono underline truncate flex items-center gap-1 transition-colors ${
-                themeId === 'frost' ? 'text-indigo-600 hover:text-indigo-500' : 'text-indigo-400 hover:text-indigo-300'
+                isLight ? 'text-indigo-600 hover:text-indigo-500' : 'text-indigo-400 hover:text-indigo-300'
               }`}
             >
-              {GITHUB_REPO_CONFIG.companyUrl}
-              <ExternalLink className="w-3 h-3 shrink-0" />
+              <span className="truncate">{GITHUB_REPO_CONFIG.companyUrl.replace(/^https?:\/\//, '')}</span>
+              <ExternalLink className="w-2.5 h-2.5 shrink-0" />
             </a>
           </div>
 
-          <div className="flex items-center justify-between gap-2 sm:col-span-2">
-            <span className="opacity-70 shrink-0">{lang === 'KO' ? 'GitHub 저장소' : 'GitHub Repository'}</span>
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
+            <span className="opacity-70 shrink-0">{lang === 'KO' ? 'GitHub 저장소' : 'GitHub'}</span>
             <a
               href={GITHUB_REPO_CONFIG.profileUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`font-mono underline truncate flex items-center gap-1 transition-colors ${
-                themeId === 'frost' ? 'text-indigo-600 hover:text-indigo-500' : 'text-indigo-400 hover:text-indigo-300'
+                isLight ? 'text-indigo-600 hover:text-indigo-500' : 'text-indigo-400 hover:text-indigo-300'
               }`}
               title={GITHUB_REPO_CONFIG.repoUrl}
             >
-              {GITHUB_REPO_CONFIG.profileUrl}
-              <ExternalLink className="w-3 h-3 shrink-0" />
+              <span className="truncate">{GITHUB_REPO_CONFIG.profileUrl.replace(/^https?:\/\//, '')}</span>
+              <ExternalLink className="w-2.5 h-2.5 shrink-0" />
             </a>
           </div>
 
-          <div className="flex items-center justify-between gap-2 sm:col-span-2">
-            <span className="opacity-70 shrink-0">{lang === 'KO' ? '공식 구글 블로그' : 'Official Google Blog'}</span>
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
+            <span className="opacity-70 shrink-0">{lang === 'KO' ? '공식 구글 블로그' : 'Blog'}</span>
             <a
               href={GITHUB_REPO_CONFIG.blogUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`font-mono underline truncate flex items-center gap-1 transition-colors ${
-                themeId === 'frost' ? 'text-indigo-600 hover:text-indigo-500' : 'text-indigo-400 hover:text-indigo-300'
+                isLight ? 'text-indigo-600 hover:text-indigo-500' : 'text-indigo-400 hover:text-indigo-300'
               }`}
             >
-              {GITHUB_REPO_CONFIG.blogUrl}
-              <ExternalLink className="w-3 h-3 shrink-0" />
+              <span className="truncate">{GITHUB_REPO_CONFIG.blogUrl.replace(/^https?:\/\//, '')}</span>
+              <ExternalLink className="w-2.5 h-2.5 shrink-0" />
             </a>
           </div>
         </div>

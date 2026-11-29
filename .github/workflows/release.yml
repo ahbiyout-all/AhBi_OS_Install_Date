@@ -40,6 +40,21 @@ jobs:
           node-version: 24
           cache: 'npm'
 
+      - name: Set up Rust Toolchain (for Lite Edition)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo & Tauri Target
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            src-tauri/target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('src-tauri/Cargo.toml', 'src-tauri/build.rs', 'src-tauri/src/**') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
       - name: Install Node Dependencies
         run: npm ci
 
@@ -165,6 +180,18 @@ jobs:
           move /Y "release\AhBi_OS_Install_Date-Portable.exe" "release\AhBi_OS_Install_Date-Portable-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe"
           if errorlevel 1 exit /b %errorlevel%
 
+      - name: Build Lightweight Lite Edition (Tauri WebView2)
+        shell: cmd
+        run: |
+          if not exist "src-tauri\bin" mkdir "src-tauri\bin"
+          if exist "bin\ahbiyout_core.exe" copy /Y "bin\ahbiyout_core.exe" "src-tauri\bin\ahbiyout_core.exe" >nul
+          call npx tauri build --no-bundle
+          if errorlevel 1 exit /b %errorlevel%
+          if not exist "src-tauri\target\release\AhBi_OS_Install_Date.exe" exit /b 1
+          if not exist "release" mkdir "release"
+          copy /Y "src-tauri\target\release\AhBi_OS_Install_Date.exe" "release\AhBi_OS_Install_Date-Lite-${{ steps.sync_ver.outputs.VERSION_TAG }}.exe" >nul
+          if errorlevel 1 exit /b %errorlevel%
+
       - name: Stage Action Results, Checksums & Verification Report
         shell: bash
         env:
@@ -176,9 +203,11 @@ jobs:
           mkdir -p release_bundle
           cp -f "release/AhBi_OS_Install_Date-Setup-${VER_TAG}.exe" release_bundle/
           cp -f "release/AhBi_OS_Install_Date-Portable-${VER_TAG}.exe" release_bundle/
+          cp -f "release/AhBi_OS_Install_Date-Lite-${VER_TAG}.exe" release_bundle/
 
           test -s "release_bundle/AhBi_OS_Install_Date-Setup-${VER_TAG}.exe"
           test -s "release_bundle/AhBi_OS_Install_Date-Portable-${VER_TAG}.exe"
+          test -s "release_bundle/AhBi_OS_Install_Date-Lite-${VER_TAG}.exe"
 
           (cd release_bundle && sha256sum *.exe > SHA256SUMS.txt)
 
@@ -194,7 +223,8 @@ jobs:
             const sizeRows = exeFiles.map(f => {
               const bytes = fs.statSync(path.join("release_bundle", f)).size;
               const mb = (bytes / (1024 * 1024)).toFixed(2);
-              return "| `" + f + "` | " + mb + " MB (" + bytes.toLocaleString("en-US") + " bytes) |";
+              const note = f.includes("-Lite-") ? "초경량 Tauri WebView2 단일 실행 파일 (Windows 10/11)" : f.includes("-Setup-") ? "Electron 설치형 인스톨러 (Chromium 내장)" : "Electron 포터블 (Chromium 내장)";
+              return "| `" + f + "` | " + mb + " MB (" + bytes.toLocaleString("en-US") + " bytes) | " + note + " |";
             }).join("\n");
 
             const report = [
@@ -207,10 +237,11 @@ jobs:
               "- **Node Script Syntax (`main.js`, `preload.js`)**: PASSED",
               "- **Vite Production Build**: PASSED",
               "- **C++ Native Sidecar (`ahbiyout_core.exe`)**: COMPILED",
+              "- **Lightweight Lite Edition (`AhBi_OS_Install_Date-Lite`)**: COMPILED",
               "",
               "## Release Assets",
-              "| File | Size |",
-              "| --- | --- |",
+              "| File | Size | Edition |",
+              "| --- | --- | --- |",
               sizeRows,
               "",
               "## SHA-256 Checksums",
@@ -238,8 +269,8 @@ jobs:
               "- **GitHub Actions 실행 로그**: [Workflow Run #" + runNumber + "](" + runUrl + ")",
               "- **자동 검증 결과**: TypeScript 검사 · 스크립트 구문 · Vite 번들 · C++ 네이티브 사이드카 · Windows x64 패키징 통과",
               "",
-              "| 배포 파일 | 파일 크기 |",
-              "| --- | --- |",
+              "| 배포 파일 | 파일 크기 | 에디션 설명 |",
+              "| --- | --- | --- |",
               sizeRows,
               "",
               "### SHA-256 Checksums (`SHA256SUMS.txt`)",
@@ -277,6 +308,7 @@ jobs:
           ls -lh release_bundle
           test -s release_bundle/AhBi_OS_Install_Date-Setup-${{ needs.build-and-verify.outputs.version_tag }}.exe
           test -s release_bundle/AhBi_OS_Install_Date-Portable-${{ needs.build-and-verify.outputs.version_tag }}.exe
+          test -s release_bundle/AhBi_OS_Install_Date-Lite-${{ needs.build-and-verify.outputs.version_tag }}.exe
 
       - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v3
@@ -290,6 +322,7 @@ jobs:
           files: |
             release_bundle/AhBi_OS_Install_Date-Setup-*.exe
             release_bundle/AhBi_OS_Install_Date-Portable-*.exe
+            release_bundle/AhBi_OS_Install_Date-Lite-*.exe
             release_bundle/SHA256SUMS.txt
             release_bundle/BUILD_VERIFICATION_REPORT.md
         env:
