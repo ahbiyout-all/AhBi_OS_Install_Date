@@ -1,5 +1,5 @@
 
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn, execSync } = require('child_process');
@@ -211,8 +211,12 @@ function createWindow() {
     }
   });
 
-  // 자식 창(독립형 포터블 모드 등)에도 preload와 IPC 권한 주입
+  // 외부 HTTPS/HTTP 링크는 기본 브라우저로 실행, 내부 창만 Electron 앱 창 허용
   win.webContents.setWindowOpenHandler((details) => {
+    if (details.url && /^https?:\/\//i.test(details.url)) {
+      shell.openExternal(details.url).catch(() => {});
+      return { action: 'deny' };
+    }
     return {
       action: 'allow',
       overrideBrowserWindowOptions: {
@@ -488,6 +492,19 @@ ipcMain.handle('get-runtime-env', async () => {
     isPortable: Boolean(process.env.PORTABLE_EXECUTABLE_FILE),
     exePath
   };
+});
+
+ipcMain.handle('open-external', async (_event, rawUrl) => {
+  try {
+    const parsed = new URL(String(rawUrl || '').trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return { success: false, error: 'Unsupported URL protocol' };
+    }
+    await shell.openExternal(parsed.toString());
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err?.message || 'Failed to open URL' };
+  }
 });
 
 function isTrustedGitHubUrl(rawUrl) {

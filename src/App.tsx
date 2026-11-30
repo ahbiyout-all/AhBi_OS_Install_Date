@@ -167,6 +167,27 @@ export default function App() {
     }).catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const handleDocumentClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest('a[href]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || !/^https?:\/\//i.test(href)) return;
+
+      const isNativeShell =
+        typeof window !== 'undefined' &&
+        ((window as any).__TAURI_INTERNALS__ !== undefined || !!window.electron?.openExternal);
+      if (!isNativeShell) return;
+
+      e.preventDefault();
+      void systemApi.openExternalUrl(href);
+    };
+
+    document.addEventListener('click', handleDocumentClick, true);
+    return () => document.removeEventListener('click', handleDocumentClick, true);
+  }, []);
+
   const handleResetToSystemDefault = async () => {
     setIsProcessing(true);
     setErrorMessage(null);
@@ -689,29 +710,29 @@ export default function App() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-1 leading-snug">
-          <div className="flex items-center justify-between gap-1.5 min-w-0">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-x-4 gap-y-1 leading-snug">
+          <div className="sm:col-span-4 flex items-center justify-between gap-1.5 min-w-0">
             <span className="opacity-70 shrink-0">{lang === 'KO' ? '개발자' : 'Developer'}</span>
             <span className={`font-semibold truncate ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
               {GITHUB_REPO_CONFIG.developer}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-1.5 min-w-0">
+          <div className="sm:col-span-4 flex items-center justify-between gap-1.5 min-w-0">
             <span className="opacity-70 shrink-0">{lang === 'KO' ? '저작권' : 'Copyright'}</span>
             <span className={`font-semibold truncate ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
               © {GITHUB_REPO_CONFIG.copyright}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-1.5 min-w-0">
+          <div className="sm:col-span-4 flex items-center justify-between gap-1.5 min-w-0">
             <span className="opacity-70 shrink-0">{lang === 'KO' ? '소속회사' : 'Company'}</span>
             <span className={`font-semibold truncate ${isLight ? 'text-slate-900' : 'text-slate-100'}`}>
               {GITHUB_REPO_CONFIG.companyName}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-1.5 min-w-0">
+          <div className="sm:col-span-3 flex items-center justify-between gap-1.5 min-w-0">
             <span className="opacity-70 shrink-0">{lang === 'KO' ? '소속' : 'Website'}</span>
             <a
               href={GITHUB_REPO_CONFIG.companyUrl}
@@ -726,10 +747,10 @@ export default function App() {
             </a>
           </div>
 
-          <div className="flex items-center justify-between gap-1.5 min-w-0">
+          <div className="sm:col-span-5 flex items-center justify-between gap-1.5 min-w-0">
             <span className="opacity-70 shrink-0">{lang === 'KO' ? 'GitHub 저장소' : 'GitHub'}</span>
             <a
-              href={GITHUB_REPO_CONFIG.profileUrl}
+              href={GITHUB_REPO_CONFIG.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`font-mono underline truncate flex items-center gap-1 transition-colors ${
@@ -737,12 +758,12 @@ export default function App() {
               }`}
               title={GITHUB_REPO_CONFIG.repoUrl}
             >
-              <span className="truncate">{GITHUB_REPO_CONFIG.profileUrl.replace(/^https?:\/\//, '')}</span>
+              <span className="truncate">{`${GITHUB_REPO_CONFIG.owner}/${GITHUB_REPO_CONFIG.repo}`}</span>
               <ExternalLink className="w-2.5 h-2.5 shrink-0" />
             </a>
           </div>
 
-          <div className="flex items-center justify-between gap-1.5 min-w-0">
+          <div className="sm:col-span-4 flex items-center justify-between gap-1.5 min-w-0">
             <span className="opacity-70 shrink-0">{lang === 'KO' ? '공식 구글 블로그' : 'Blog'}</span>
             <a
               href={GITHUB_REPO_CONFIG.blogUrl}

@@ -263,6 +263,29 @@ export const systemApi = {
     }
   },
 
+  openExternalUrl: async (url: string): Promise<{ success: boolean; error?: string }> => {
+    const trimmed = String(url || '').trim();
+    if (!/^https?:\/\//i.test(trimmed)) {
+      return { success: false, error: 'Unsupported URL protocol' };
+    }
+    if (isTauri()) {
+      try {
+        const res = await invoke<{ success: boolean; error?: string }>('open_external_url', { url: trimmed });
+        return { success: !!res?.success, error: res?.error };
+      } catch (error: any) {
+        return { success: false, error: error?.toString() || 'Failed to open URL in Tauri' };
+      }
+    }
+    if (typeof window !== 'undefined' && window.electron?.openExternal) {
+      return await window.electron.openExternal(trimmed);
+    }
+    if (typeof window !== 'undefined') {
+      window.open(trimmed, '_blank', 'noopener,noreferrer');
+      return { success: true };
+    }
+    return { success: false, error: 'No runtime window available' };
+  },
+
   getRuntimeEnv: async (): Promise<{ runtime: 'electron' | 'tauri' | 'web'; isPackaged: boolean; isPortable: boolean; exePath: string | null }> => {
     if (isTauri()) {
       try {

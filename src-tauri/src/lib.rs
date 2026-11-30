@@ -264,6 +264,82 @@ async fn quit_app() {
     std::process::exit(0);
 }
 
+#[cfg(windows)]
+fn open_url_in_default_browser(url: &str) -> bool {
+    use std::ffi::OsStr;
+    use std::os::windows::ffi::OsStrExt;
+
+    extern "system" {
+        fn ShellExecuteW(
+            hwnd: *mut std::ffi::c_void,
+            lpOperation: *const u16,
+            lpFile: *const u16,
+            lpParameters: *const u16,
+            lpDirectory: *const u16,
+            nShowCmd: i32,
+        ) -> isize;
+    }
+
+    let to_wide = |s: &str| -> Vec<u16> {
+        OsStr::new(s).encode_wide().chain(std::iter::once(0)).collect()
+    };
+
+    let op = to_wide("open");
+    let file = to_wide(url);
+    let res = unsafe {
+        ShellExecuteW(
+            std::ptr::null_mut(),
+            op.as_ptr(),
+            file.as_ptr(),
+            std::ptr::null(),
+            std::ptr::null(),
+            1,
+        )
+    };
+    if res > 32 {
+        return true;
+    }
+
+    Command::new("explorer.exe").arg(url).spawn().is_ok()
+}
+
+#[command]
+async fn open_external_url(url: String) -> CommandResult {
+    let trimmed = url.trim();
+    if !(trimmed.starts_with("https://") || trimmed.starts_with("http://")) {
+        return CommandResult {
+            success: false,
+            output: None,
+            error: Some("Only http:// or https:// URLs are allowed.".to_string()),
+        };
+    }
+
+    #[cfg(windows)]
+    {
+        if open_url_in_default_browser(trimmed) {
+            return CommandResult {
+                success: true,
+                output: Some(trimmed.to_string()),
+                error: None,
+            };
+        }
+        return CommandResult {
+            success: false,
+            output: None,
+            error: Some("Failed to launch default browser.".to_string()),
+        };
+    }
+
+    #[cfg(not(windows))]
+    {
+        CommandResult {
+            success: false,
+            output: None,
+            error: Some("Unsupported platform.".to_string()),
+        }
+    }
+}
+
 #[derive(serde::Serialize)]
 struct RuntimeEnv {
     runtime: String,
@@ -440,7 +516,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_log::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![run_powershell, run_cpp_sidecar, get_path, save_file, check_is_admin, restart_as_admin, quit_app, get_runtime_env, perform_portable_self_update])
+        .invoke_handler(tauri::generate_handler![run_powershell, run_cpp_sidecar, get_path, save_file, check_is_admin, restart_as_admin, quit_app, open_external_url, get_runtime_env, perform_portable_self_update])
         .setup(|app| {
             let args: Vec<String> = std::env::args().collect();
             let mut tab = "dashboard";

@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('electron', {
   getNativeDiskInfo: () => ipcRenderer.invoke('get-native-disk-info'),
   runCmd: (cmd) => ipcRenderer.invoke('run-cmd', cmd),
   getRuntimeEnv: () => ipcRenderer.invoke('get-runtime-env'),
+  openExternal: (url) => ipcRenderer.invoke('open-external', url),
   performPortableSelfUpdate: (payload) => ipcRenderer.invoke('perform-portable-self-update', payload),
   onPortableUpdateProgress: (callback) => {
     const handler = (_event, data) => callback(data);
